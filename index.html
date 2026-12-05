@@ -546,6 +546,8 @@ html body .card.next,html:root .card.next{background:var(--dark-card);color:var(
 .card.next b,.card.next h2,.card.next .nx{color:var(--on-dark)}
 .card.next .btn{border-color:rgba(255,255,255,.4);color:var(--on-dark)}
 .card.next .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.more{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.more .status{margin-right:auto}
 body{margin:0}[hidden]{display:none!important}img{max-width:100%}
 </style>
 
@@ -929,6 +931,11 @@ function quickAdd(){
   const el2=$('#q-title');if(el2){el2.value='';el2.focus()}
   toast(w==='amanha'?'Guardado para amanhã':w==='dia'?'Adicionado todo dia':w==='sem'?'Adicionado toda semana':'Adicionado para hoje');
 }
+function moreBtn(k,total,n){
+  if(total<=10)return '';
+  const left=total-n;
+  return '<div class="more"><span class="status">Mostrando '+Math.min(n,total)+' de '+total+'</span>'+(left>0?'<button class="btn" data-act="showmore" data-k="'+k+'" data-d="10">Mostrar mais '+Math.min(10,left)+'</button>':'')+(n>10?'<button class="btn ghost" data-act="showmore" data-k="'+k+'" data-d="0">Mostrar menos</button>':'')+'</div>';
+}
 function viewHoje(){
   const D=dayStats(),today=D.today,p=profile();
   const hero='<div class="hero">'+'<svg class="rad" viewBox="0 0 120 120" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1"><line x1="76.00" y1="60.00" x2="116.00" y2="60.00"/><line x1="74.78" y1="66.12" x2="111.74" y2="81.43"/><line x1="71.31" y1="71.31" x2="99.60" y2="99.60"/><line x1="66.12" y1="74.78" x2="81.43" y2="111.74"/><line x1="60.00" y1="76.00" x2="60.00" y2="116.00"/><line x1="53.88" y1="74.78" x2="38.57" y2="111.74"/><line x1="48.69" y1="71.31" x2="20.40" y2="99.60"/><line x1="45.22" y1="66.12" x2="8.26" y2="81.43"/><line x1="44.00" y1="60.00" x2="4.00" y2="60.00"/><line x1="45.22" y1="53.88" x2="8.26" y2="38.57"/><line x1="48.69" y1="48.69" x2="20.40" y2="20.40"/><line x1="53.88" y1="45.22" x2="38.57" y2="8.26"/><line x1="60.00" y1="44.00" x2="60.00" y2="4.00"/><line x1="66.12" y1="45.22" x2="81.43" y2="8.26"/><line x1="71.31" y1="48.69" x2="99.60" y2="20.40"/><line x1="74.78" y1="53.88" x2="111.74" y2="38.57"/><circle cx="60" cy="60" r="12"/></svg>'+'<div style="min-width:0"><div class="eyebrow">'+esc(fmtLong(today))+'</div><h1>'+greeting()+(p.name?',<em>'+esc(p.name)+'</em>':'')+'</h1><p class="quote">'+esc(p.intention)+'</p></div><div class="hero-side">'+(p.word?'<span class="word"><small>palavra do ano</small>'+esc(p.word)+'</span>':'')+'<span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="profile">Meu espaço</button><button class="btn primary" data-act="new">'+ICON.plus+'Nova tarefa</button></span></div></div>';
@@ -939,7 +946,7 @@ function viewHoje(){
   const done=due.filter(t=>isDone(t,today)).length;
   const pct=due.length?Math.round(done/due.length*100):0;
   const ids=focusIds();
-  const foc=due.filter(t=>ids.includes(t.id)),rest=due.filter(t=>!ids.includes(t.id));
+  const foc=due.filter(t=>ids.includes(t.id)),restAll=due.filter(t=>!ids.includes(t.id)).sort((a,b)=>isDone(a,today)-isDone(b,today)),rest=restAll.slice(0,S.hojeN||10);
   const ids0=focusIds(),nxt=D.undone.find(t=>ids0.includes(t.id))||D.undone[0],tip=adviceFor(D.slack,late.length),rem=reminders();
   let h=hero+quickBar();
   h+='<div class="stats"><div class="stat"><b>'+done+'/'+due.length+'</b><span>feitas hoje</span></div><div class="stat"><b>'+(fmtDur(D.need)||'0 min')+'</b><span>de tempo ainda previsto</span></div><div class="stat"><b>'+streak()+'</b><span>dias seguidos em dia</span></div><div class="stat"><b>'+late.length+'</b><span>atrasadas</span></div></div>';
@@ -954,12 +961,13 @@ function viewHoje(){
   {const op=prayers().filter(n=>!n.answered);if(op.length){const left=op.filter(n=>!prayedToday(n)),show=(left.length?left:op).slice(0,3);
     h+='<div class="card"><h2>Oração de hoje <small>'+(op.length-left.length)+' de '+op.length+'</small></h2><div class="list">'+show.map(n=>{const p=prayedToday(n);return '<div class="row'+(p?' done':'')+'"><button class="check" role="checkbox" aria-checked="'+p+'" aria-label="Orei por: '+esc(n.note)+'" data-act="pray" data-id="'+n.id+'">'+ICON.check+'</button><div class="t"><b>'+esc(n.note.length>80?n.note.slice(0,80)+'…':n.note)+'</b>'+(n.ref?'<span>'+esc(n.ref)+'</span>':'')+'</div></div>'}).join('')+'</div><div class="actions" style="justify-content:flex-start;margin-top:10px"><button class="btn" data-act="topray">Abrir quadro de oração</button></div></div>'}}
   if(foc.length)h+='<div class="card focus"><h2>Foco de hoje <small>'+foc.filter(t=>isDone(t,today)).length+' de '+foc.length+'</small></h2><div class="list">'+foc.map(t=>taskRow(t,today,false,true,num[t.id])).join('')+'</div></div>';
-  if(late.length)h+='<div class="card"><h2>Atrasadas <small>'+late.length+'</small></h2><div class="list">'+late.map(([t,s])=>taskRow(t,s,true)).join('')+'</div></div>';
+  if(late.length)h+='<div class="card"><h2>Atrasadas <small>'+late.length+'</small></h2><div class="list">'+late.slice(0,S.lateN||10).map(([t,s])=>taskRow(t,s,true)).join('')+'</div>'+moreBtn('late',late.length,S.lateN||10)+'</div>';
   const lista=p.viewMode==='lista';
   h+='<div class="card"><h2>Para hoje <small>'+(ids.length?'':'estrela = prioridade (até 3)')+'</small></h2><div class="seg" role="group" aria-label="Organização" style="margin-bottom:10px"><button data-act="vm" data-v="turno" aria-pressed="'+!lista+'">Por turno</button><button data-act="vm" data-v="lista" aria-pressed="'+lista+'">Lista numerada</button></div>';
   if(!rest.length)h+='<div class="empty"><b>'+(due.length?'Tudo no foco':'Dia livre')+'</b>'+(due.length?'As demais tarefas já estão no foco.':'Nada agendado para hoje.')+'</div>';
   else if(lista)h+='<div class="list">'+rest.map((t,i)=>{const same=x=>x&&effShift(x)===effShift(t);return taskRow(t,today,false,true,num[t.id],{up:same(rest[i-1]),down:same(rest[i+1])})}).join('')+'</div>';
   else h+=SHIFTS.map(([k,l])=>shiftBlock(rest.filter(t=>effShift(t)===k),l,num,rest)).join('');
+  h+=moreBtn('hoje',restAll.length,S.hojeN||10);
   h+='</div>';
   h+='<div class="card tip"><div class="eyebrow">Para priorizar</div><b>'+esc(tip[0])+'</b><p>'+esc(tip[1])+'</p><button class="btn ghost" data-act="go" data-r="dia" style="padding:4px 0">Ver mais no Meu dia</button></div>';
   let up='',wk=0,wm=0;
@@ -1684,6 +1692,7 @@ document.addEventListener('click',e=>{
     case 'addpresets':addPresets();break;
     case 'tp':S.tp=b.dataset.v;render();break;
     case 'topray':S.msub='oracao';S.route='metas';location.hash='metas';render();scrollTo(0,0);break;
+    case 'showmore':{const key=b.dataset.k==='late'?'lateN':'hojeN',d=Number(b.dataset.d);S[key]=d?(S[key]||10)+d:10;render();break}
     case 'cv':S.cv=b.dataset.v;render();break;
     case 'wkm':{const d=Number(b.dataset.d);S.wk=d?addDays(S.wk||weekStart(todayStr()),d):null;render();break}
     case 'msub':S.msub=b.dataset.v;render();scrollTo(0,0);break;
@@ -1752,7 +1761,6 @@ function cloudStart(){
     if(!u){login();return}
     S.uid=u.uid;S.ready=false;
     const c=fs.collection('users').doc(u.uid).collection('items');attach(c);
-    c.doc('_ping').set({kind:'ping',t:Date.now()}).then(()=>diag('Conectado como '+(u.email||u.uid)+'. Teste de gravação no banco: OK.')).catch(e=>diag('Conectado como '+(u.email||u.uid)+', mas o banco recusou a gravação: '+(e.code||e.message),true));
   });
 }
 (async()=>{
