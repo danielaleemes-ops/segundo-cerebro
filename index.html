@@ -669,7 +669,7 @@ let col=null;const queue={};
 function persist(id,obj){
   if(obj===null)delete S.docs[id];else S.docs[id]=obj;
   if(!col)return;
-  queue[id]=(queue[id]||Promise.resolve()).then(()=>obj===null?col.doc(id).delete():col.doc(id).set(JSON.parse(JSON.stringify(obj)))).catch(e=>{console.error(e);toast('Não foi possível salvar'+(e&&(e.code||e.message)?' ('+(e.code||e.message)+')':'')+'. Tente de novo.')});
+  queue[id]=(queue[id]||Promise.resolve()).then(()=>obj===null?col.doc(id).delete():col.doc(id).set(JSON.parse(JSON.stringify(obj)))).catch(e=>{console.error(e);if(window.SC_FIREBASE&&window.diag)diag('Não salvou: '+(e.code||e.message),true);toast('Não foi possível salvar'+(e&&(e.code||e.message)?' ('+(e.code||e.message)+')':'')+'. Tente de novo.')});
 }
 function save(id,obj){persist(id,obj);render()}
 function remove(id){delete S.docs[id];persist(id,null);delete S.docs[id];render()}
@@ -1719,6 +1719,15 @@ window.addEventListener('hashchange',()=>{const r=location.hash.slice(1);if(NAV.
 render();
 setInterval(()=>{const ae=document.activeElement,typing=ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)&&$('#view').contains(ae);if((S.route==='dia'||S.route==='hoje')&&$('#modal').hidden&&!document.hidden&&!typing)render()},60000);
 
+
+function diag(m,keep){
+  let d=document.getElementById('diag');
+  if(!d){d=document.createElement('div');d.id='diag';d.setAttribute('role','status');d.style.cssText='position:fixed;left:12px;right:12px;top:12px;z-index:99;background:#1E1E1E;color:#fff;border-radius:16px;padding:12px 16px;font:14px/1.4 system-ui,sans-serif;box-shadow:0 8px 30px rgba(0,0,0,.35);word-break:break-word';document.body.appendChild(d);d.onclick=()=>d.remove()}
+  d.textContent=m+'  (toque para fechar)';
+  clearTimeout(d._t);if(!keep)d._t=setTimeout(()=>d.remove(),20000);
+}
+window.addEventListener('error',e=>{if(window.SC_FIREBASE)diag('Erro no site: '+e.message,true)});
+window.addEventListener('unhandledrejection',e=>{if(window.SC_FIREBASE)diag('Erro: '+((e.reason&&(e.reason.code||e.reason.message))||e.reason),true)});
 function attach(c){
   const st=$('#status');col=c;
   const timer=setTimeout(()=>{if(!S.ready)st.textContent='Não consegui alcançar seus dados ainda.'},10000);
@@ -1742,7 +1751,8 @@ function cloudStart(){
   auth.onAuthStateChanged(u=>{
     if(!u){login();return}
     S.uid=u.uid;S.ready=false;
-    attach(fs.collection('users').doc(u.uid).collection('items'));
+    const c=fs.collection('users').doc(u.uid).collection('items');attach(c);
+    c.doc('_ping').set({kind:'ping',t:Date.now()}).then(()=>diag('Conectado como '+(u.email||u.uid)+'. Teste de gravação no banco: OK.')).catch(e=>diag('Conectado como '+(u.email||u.uid)+', mas o banco recusou a gravação: '+(e.code||e.message),true));
   });
 }
 (async()=>{
