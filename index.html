@@ -580,12 +580,12 @@ body{margin:0}[hidden]{display:none!important}img{max-width:100%}
    Troque cada COLE_AQUI pelo valor que aparecer para você.
    ============================================================ */
 window.SC_FIREBASE={
-  apiKey:"COLE_AQUI",
-  authDomain:"COLE_AQUI",
-  projectId:"COLE_AQUI",
-  storageBucket:"COLE_AQUI",
-  messagingSenderId:"COLE_AQUI",
-  appId:"COLE_AQUI"
+  apiKey:"AIzaSyBS-bR0qzL96kEHRgtxpLCAHjVVSdaK_To",
+  authDomain:"danielaleemes-9914a.firebaseapp.com",
+  projectId:"danielaleemes-9914a",
+  storageBucket:"danielaleemes-9914a.firebasestorage.app",
+  messagingSenderId:"892987497463",
+  appId:"1:892987497463:web:3b8d24e48235a84b5dacf2"
 };
 </script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -669,7 +669,7 @@ let col=null;const queue={};
 function persist(id,obj){
   if(obj===null)delete S.docs[id];else S.docs[id]=obj;
   if(!col)return;
-  queue[id]=(queue[id]||Promise.resolve()).then(()=>obj===null?col.doc(id).delete():col.doc(id).set(obj)).catch(()=>toast('Não foi possível salvar agora. Tente de novo.'));
+  queue[id]=(queue[id]||Promise.resolve()).then(()=>obj===null?col.doc(id).delete():col.doc(id).set(JSON.parse(JSON.stringify(obj)))).catch(e=>{console.error(e);toast('Não foi possível salvar'+(e&&(e.code||e.message)?' ('+(e.code||e.message)+')':'')+'. Tente de novo.')});
 }
 function save(id,obj){persist(id,obj);render()}
 function remove(id){delete S.docs[id];persist(id,null);delete S.docs[id];render()}
