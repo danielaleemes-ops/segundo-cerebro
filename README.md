@@ -38,3 +38,18 @@ No GitHub, abra `index.html` > lápis (Edit) > cole a versão nova > Commit. O s
 - Erro ao entrar com Google: faltou o passo 4.
 - Página 404: espere mais um pouco ou confira o passo 3.4.
 - Não salva / "permission denied": confira se as regras do passo 1.4 foram publicadas.
+
+
+## Google Agenda (opcional)
+
+1. Acesse console.cloud.google.com e escolha o projeto **danielaleemes-9914a** (o mesmo do Firebase).
+2. Menu > APIs e serviços > Biblioteca > procure **Google Calendar API** > Ativar.
+3. APIs e serviços > **Tela de permissão OAuth**: tipo Externo, preencha nome do app e seu e-mail. Em "Públicos / Usuários de teste", adicione o seu Gmail.
+4. APIs e serviços > Credenciais > Criar credenciais > **ID do cliente OAuth** > Aplicativo da Web.
+   Em "Origens JavaScript autorizadas" coloque: `https://danielaleemes-ops.github.io` (sem barra no final). Criar.
+5. Copie o **ID do cliente** (termina com `.apps.googleusercontent.com`).
+6. Edite o arquivo `google-config.js` (no GitHub, lápis de editar), cole o ID entre as aspas e salve (Commit).
+7. No app, em Meu dia ou Hoje, clique em **Conectar Google Agenda**. Se o Google avisar "app não verificado", clique em Avançado > Continuar (é o seu próprio app).
+
+Dentro de qualquer tarefa (ícone de anotação) há o botão **Enviar para o Google Agenda**, com repetição e lembrete.
+A conexão dura cerca de 1 hora por vez; depois basta clicar em conectar de novo.
