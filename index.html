@@ -1196,7 +1196,8 @@ function dedication(){
     const n=Object.keys(t.done||{}).filter(d=>t.done[d]&&d>=from&&d<=today).length;
     if(!n)return;
     const k=t.area&&S.docs[t.area]?t.area:'';
-    const o=m[k]||(m[k]={k,n:0,min:0});o.n+=n;o.min+=n*(t.dur||0);tot+=n;totMin+=n*(t.dur||0);
+    const mn=Object.keys(t.done||{}).filter(d=>t.done[d]&&d>=from&&d<=today).reduce((x,d)=>x+((t.spent&&t.spent[d])||t.dur||0),0);
+    const o=m[k]||(m[k]={k,n:0,min:0});o.n+=n;o.min+=mn;tot+=n;totMin+=mn;
   });
   const rows=Object.values(m).sort((a,b)=>b.n-a.n);
   let h='<div class="card"><h2>Onde você mais se dedicou <small>'+tot+(tot===1?' tarefa feita':' tarefas feitas')+(totMin?' · '+fmtDur(totMin):'')+'</small></h2>'
@@ -1988,6 +1989,32 @@ function gTaskBox(t){
    +'<button class="btn" data-act="gsend" data-id="'+id+'">'+(t.gcalId?'Atualizar na agenda':'Enviar para o Google Agenda')+'</button>'
    +(t.gcalId?'<button class="btn ghost" data-act="gunsend" data-id="'+id+'">Remover da agenda</button>':'')+'</div>';
 }
+/* ===== Quanto tempo levou? ===== */
+let SP=null;
+const SPOPTS=[5,10,15,20,30,45,60,90,120];
+const _toggleDone=toggleDone;
+toggleDone=function(id,s){
+  const was=isDone(S.docs[id]||{},s);
+  _toggleDone(id,s);
+  const t=S.docs[id];
+  if(!was&&t&&isDone(t,s)&&!t.dur&&!(t.spent&&t.spent[s]))askSpent(id,s);
+};
+function askSpent(id,s){
+  const t=S.docs[id];if(!t)return;
+  SP={id,s};
+  const a=areaOf(t.area);
+  $('#sheet').classList.remove('wide');
+  openModal('<h2>Quanto tempo levou?</h2><p class="status" style="margin:0"><i class="dot" style="--c:'+esc(a.color)+'"></i> '+esc(t.title)+'. Essa tarefa não tinha tempo previsto; com ele, o seu Meu dia e a análise de tempo ficam certos.</p>'
+   +'<div class="chips" role="group" aria-label="Tempo gasto">'+SPOPTS.map(m=>'<button type="button" class="chip" data-act="spent" data-m="'+m+'">'+fmtDur(m)+'</button>').join('')+'</div>'
+   +'<div class="two"><div class="field"><label for="sp-m">Outro valor (minutos)</label><input id="sp-m" type="number" min="1" max="1440" step="5" inputmode="numeric" placeholder="Ex.: 25"></div><div class="field" style="align-self:end"><button type="button" class="btn primary" data-act="spentok" style="width:100%">Salvar</button></div></div>'
+   +'<div class="actions"><button class="btn ghost" data-act="spentskip">Pular</button></div>');
+}
+function spentSave(m){
+  m=Math.round(+m);if(!SP||!(m>0))return false;
+  const t=S.docs[SP.id];
+  if(t){const sp={...(t.spent||{}),[SP.s]:Math.min(m,1440)};persist(SP.id,{...t,spent:sp,dur:t.dur||Math.min(m,1440)})}
+  SP=null;closeModal();toast('Tempo registrado: '+fmtDur(m));return true;
+}
 const PALETTE=['#E0607E','#4C8DF0','#9B73E6','#E0A33A','#3DB27E','#26A5B5','#8A93A6'];
 let wdSel=[],editing=null;
 const opt=(v,l,sel)=>'<option value="'+esc(v)+'"'+(sel?' selected':'')+'>'+esc(l)+'</option>';
@@ -2118,6 +2145,9 @@ document.addEventListener('click',e=>{
     case 'newrev':openTask(null,{freq:S.rev,review:true,start:todayStr(),weekdays:S.rev==='weekly'?[0]:[]});break;
     case 'edit':openTask(id);break;
     case 'rdp':S.rd=b.dataset.v;render();break;
+    case 'spent':spentSave(b.dataset.m);break;
+    case 'spentok':if(!spentSave($('#sp-m').value))$('#sp-m').focus();break;
+    case 'spentskip':SP=null;closeModal();break;
     case 'tpage':openPage(id);break;
     case 'pgthought':pgThought();break;
     case 'pgtype':pgType(b.dataset.i,b.dataset.v);break;
