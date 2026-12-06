@@ -2335,11 +2335,17 @@ function cloudStart(){
     const prov=new firebase.auth.GoogleAuthProvider();
     try{await auth.signInWithPopup(prov)}
     catch(e){
-      if(/popup-blocked|operation-not-supported|web-storage-unsupported/.test((e&&e.code)||'')){try{await auth.signInWithRedirect(prov);return}catch(e2){e=e2}}
+      const k=(e&&e.code)||'';
+      if(/popup-blocked|operation-not-supported|web-storage-unsupported/.test(k)){diag('O login do Google foi bloqueado aqui. Copie o endereço do site e abra no Safari (não pelo WhatsApp) e tente de novo.',true);return}
       const m=friendly(e);if(m)diag(m,true)}
   };
-  const login=()=>{S.ready=true;st.textContent='Entre para abrir seu espaço.';$('#view').innerHTML='<div class="card empty"><b>Entre com a sua conta Google</b>Seus dados ficam na sua conta, só você vê.'+(inApp?'<p class="status" style="margin:10px 0 0">Você parece estar dentro de outro app (WhatsApp, Instagram…). O Google bloqueia o login aqui: toque em "Abrir no Safari" e entre por lá.</p>':'')+'<div class="actions" style="justify-content:center;margin-top:16px"><button class="btn primary" id="gin">Entrar com Google</button></div></div>';$('#gin').onclick=go};
-  auth.getRedirectResult().catch(e=>{const m=friendly(e);if(m)diag(m,true)});
+  const gis=(n)=>{
+    if(!(typeof gReady==='function'&&gReady())||!$('#gis-btn'))return;
+    if(!(window.google&&google.accounts&&google.accounts.id)){if(n<20)setTimeout(()=>gis(n+1),400);return}
+    google.accounts.id.initialize({client_id:window.SC_GOOGLE.clientId,callback:r=>{auth.signInWithCredential(firebase.auth.GoogleAuthProvider.credential(r.credential)).catch(e=>{const m=friendly(e);diag(m||'Não consegui entrar com o Google.',true)})}});
+    google.accounts.id.renderButton($('#gis-btn'),{theme:'outline',size:'large',shape:'pill',text:'signin_with',locale:'pt-BR'});
+  };
+  const login=()=>{S.ready=true;st.textContent='Entre para abrir seu espaço.';$('#view').innerHTML='<div class="card empty"><b>Entre com a sua conta Google</b>Seus dados ficam na sua conta, só você vê.'+(inApp?'<p class="status" style="margin:10px 0 0">Você parece estar dentro de outro app (WhatsApp, Instagram…). O Google bloqueia o login aqui: toque em "Abrir no Safari" e entre por lá.</p>':'')+'<div class="actions" style="justify-content:center;margin-top:16px"><button class="btn primary" id="gin">Entrar com Google</button></div><div id="gis-btn" style="display:flex;justify-content:center;margin-top:12px"></div><p class="status" style="margin:14px 0 0">No iPhone, abra este endereço no <b>Safari</b>. Se você chegou por um link no WhatsApp, toque em "Abrir no Safari" (ou copie o link e cole no Safari).</p></div>';$('#gin').onclick=go;gis(0)};
   auth.onAuthStateChanged(u=>{
     if(!u){login();return}
     S.uid=u.uid;S.ready=false;

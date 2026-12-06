@@ -60,3 +60,8 @@ A conexão dura cerca de 1 hora por vez; depois basta clicar em conectar de novo
 1. Abra o endereço do site no **Safari** (não dentro do WhatsApp/Instagram) e entre com o Google.
 2. Toque no botão de compartilhar (quadrado com seta) > **Adicionar à Tela de Início** > Adicionar.
 O ícone abre o site no Safari, já logado.
+
+
+## Se o login do celular falhar
+
+O login com Google não funciona dentro do navegador do WhatsApp/Instagram. Copie o endereço do site e cole no **Safari**.
