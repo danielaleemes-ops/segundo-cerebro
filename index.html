@@ -1,4 +1,4 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Meu Segundo Cérebro</title>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="icon" type="image/png" href="icon-192.png"><meta name="apple-mobile-web-app-title" content="Cérebro"><meta name="theme-color" content="#DDD0C6"><title>Meu Segundo Cérebro</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Questrial&display=swap">
 <style>
@@ -651,6 +651,9 @@ button.stat.link:hover{transform:translateY(-2px)}
 .pie-l li em{font-style:normal;font-size:15px}
 .agrp{border-left:3px solid var(--c);padding-left:12px;margin:14px 0}
 .agrp .eyebrow{display:flex;align-items:center;gap:8px}
+
+.gnext{display:flex;flex-direction:column;gap:2px;background:var(--accent-soft,rgba(31,79,240,.1));border-radius:16px;padding:12px 14px;margin:6px 0 10px}
+.gnext span{font-size:13px;opacity:.75}
 body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
 </head><body><div class="app">
   <aside class="side" aria-label="Menu principal">
@@ -1088,9 +1091,9 @@ function viewHoje(){
   let up='',wk=0,wm=0;
   for(let i=1;i<=7;i++){const s=addDays(today,i),l=dueOn(s);if(!l.length)continue;wk+=l.length;wm+=sumDur(l);const tm=sumDur(l);
     up+='<div class="row"><div class="t"><b class="cap">'+(i===1?'Amanhã':pd(s).toLocaleDateString('pt-BR',{weekday:'long'}))+' · '+fmtShort(s)+'</b><span>'+l.slice(0,4).map(t=>esc(t.title)).join(' · ')+(l.length>4?' · +'+(l.length-4):'')+'</span></div>'+(tm>=300?'<span class="tag imp">dia cheio</span>':'')+'<span class="tag">'+l.length+(tm?' · '+fmtDur(tm):'')+'</span></div>'}
-  R+=gCard(todayStr());
+  // google card movido para o topo
   R+='<div class="card"><h2>Semana à frente <small>'+(wk?wk+' tarefas · '+(fmtDur(wm)||'sem duração'):'')+'</small></h2><div class="list">'+(up||'<div class="empty">Nenhuma tarefa nos próximos dias.</div>')+'</div></div>';
-  h+='<div class="hgrid"><div class="hl">'+L+'</div><div class="hr">'+R+'</div></div>';
+  h+='<div class="hgrid"><div class="hl">'+gCard(todayStr())+L+'</div><div class="hr">'+R+'</div></div>';
   return h;
 }
 function viewDia(){
@@ -1928,16 +1931,44 @@ const gEventsOn=s=>G.ev.filter(e=>e.date===s&&!e.mine).sort((a,b)=>(a.start||'')
 function gEvRow(e){
   return '<div class="row gev"><span class="gtime">'+(e.allDay?'dia todo':esc(e.start)+(e.end?'–'+esc(e.end):''))+'</span><div class="t"><b>'+esc(e.title)+'</b>'+(e.link?'<span><a href="'+esc(e.link)+'" target="_blank" rel="noopener">abrir no Google Agenda</a></span>':'')+'</div></div>';
 }
+const GLEAD=10;
+const nowMin=()=>{const n=new Date();return n.getHours()*60+n.getMinutes()};
+function gNext(){
+  const tm=nowMin(),l=gEventsOn(todayStr()).filter(e=>!e.allDay&&e.start);
+  return l.find(e=>toMin(e.end||e.start)>tm&&toMin(e.start)>=tm-0)||null;
+}
+function gWhen(e){const d=toMin(e.start)-nowMin();return d<=0?'agora':d<60?'em '+d+' min':'às '+e.start}
+const gNotified=new Set();
+function gRemind(){
+  if(!gOn()||!G.loaded)return;
+  const tm=nowMin();
+  gEventsOn(todayStr()).filter(e=>!e.allDay&&e.start).forEach(e=>{
+    const d=toMin(e.start)-tm,key=e.id+e.date+e.start;
+    if(d>=0&&d<=GLEAD&&!gNotified.has(key)){
+      gNotified.add(key);
+      const msg='Daqui a '+d+' min: '+e.title+' ('+e.start+')';
+      try{if(window.Notification&&Notification.permission==='granted')new Notification('Compromisso',{body:msg})}catch(x){}
+      if(typeof diag==='function')diag(msg);
+    }});
+}
+setInterval(()=>{gRemind();if(gOn()&&G.loaded&&!G.loading&&Date.now()%300000<30000)gRefresh(true)},30000);
+function gNotifyBtn(){
+  try{if(window.Notification&&Notification.permission==='default')return '<button class="btn" data-act="gnotify">Ativar avisos no aparelho</button>'}catch(e){}
+  return '';
+}
+function gNotify(){try{Notification.requestPermission().then(()=>render())}catch(e){toast('Este navegador não permite avisos. Os lembretes aparecem dentro do app.')}}
 function gCard(date){
   if(!GC)return '';
   if(!gReady())return '<div class="card gcard"><h2>Google Agenda</h2><p class="status">Quase lá: falta colocar o ID do cliente Google no site. Siga o passo a passo do arquivo LEIA-ME.</p></div>';
   if(!gOn())return '<div class="card gcard"><h2>Google Agenda</h2><p class="status">'+esc(G.err||'Conecte para ver seus compromissos aqui e mandar tarefas para a agenda.')+'</p><div class="actions" style="justify-content:flex-start"><button class="btn primary" data-act="gconnect">Conectar Google Agenda</button></div></div>';
   if(!G.loaded&&!G.loading)setTimeout(()=>gRefresh(),0);
   const l=gEventsOn(date||todayStr());
+  const nx=(date||todayStr())===todayStr()?gNext():null;
   return '<div class="card gcard"><h2>Google Agenda <small>'+(G.loading?'atualizando…':(l.length?l.length+(l.length===1?' compromisso':' compromissos'):'nada hoje'))+'</small></h2>'
+   +(nx?'<p class="gnext"><b>Próximo: '+esc(nx.title)+'</b><span>'+esc(gWhen(nx))+(nx.end?' · até '+esc(nx.end):'')+'</span></p>':'')
    +(G.err?'<p class="status">'+esc(G.err)+'</p>':'')
    +'<div class="list">'+(l.map(gEvRow).join('')||'<div class="empty"><b>Agenda livre</b>Sem compromissos no Google para este dia.</div>')+'</div>'
-   +'<div class="actions" style="justify-content:flex-start"><button class="btn" data-act="grefresh">Atualizar</button><button class="btn ghost" data-act="gdisconnect">Desconectar</button></div></div>';
+   +'<div class="actions" style="justify-content:flex-start"><button class="btn" data-act="grefresh">Atualizar</button>'+gNotifyBtn()+'<button class="btn ghost" data-act="gdisconnect">Desconectar</button></div></div>';
 }
 function gRule(t){
   const n=Math.max(1,t.interval||1),F={daily:'DAILY',weekly:'WEEKLY',monthly:'MONTHLY',quarterly:'MONTHLY',semiannual:'MONTHLY',yearly:'YEARLY'};
@@ -2155,6 +2186,7 @@ document.addEventListener('click',e=>{
     case 'pgtodo':pgTodo(b.dataset.i);break;
     case 'pgadd':pgAdd();break;
     case 'pgedit':closeModal();openTask(id);break;
+    case 'gnotify':gNotify();break;
     case 'gconnect':gConnect();break;
     case 'gdisconnect':gDisconnect();break;
     case 'gsend':gSend(id);break;
@@ -2293,7 +2325,21 @@ function cloudStart(){
   if(!cfg||!window.firebase||/COLE_AQUI/.test(JSON.stringify(cfg))){st.textContent='Falta colar a configuração do Firebase no topo do arquivo.';S.ready=true;render();return}
   firebase.initializeApp(cfg);
   const auth=firebase.auth(),fs=firebase.firestore();
-  const login=()=>{S.ready=true;st.textContent='Entre para abrir seu espaço.';$('#view').innerHTML='<div class="card empty"><b>Entre com a sua conta Google</b>Seus dados ficam na sua conta, só você vê.<div class="actions" style="justify-content:center;margin-top:16px"><button class="btn primary" id="gin">Entrar com Google</button></div></div>';$('#gin').onclick=()=>auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>{st.textContent='Não consegui entrar: '+e.message})};
+  const inApp=/FBAN|FBAV|Instagram|Line\/|WhatsApp|Messenger|TikTok|; wv\)/i.test(navigator.userAgent);
+  const friendly=e=>{const k=(e&&e.code)||'';
+    if(k==='auth/unauthorized-domain')return 'Este endereço ainda não está autorizado no Firebase (Authentication > Configurações > Domínios autorizados).';
+    if(k==='auth/popup-closed-by-user'||k==='auth/cancelled-popup-request')return '';
+    if(k==='auth/network-request-failed')return 'Sem conexão com o Google. Verifique a internet e tente de novo.';
+    return 'Não consegui entrar ('+(k||(e&&e.message)||'erro')+'). Abra o endereço no Safari e tente de novo.'};
+  const go=async()=>{
+    const prov=new firebase.auth.GoogleAuthProvider();
+    try{await auth.signInWithPopup(prov)}
+    catch(e){
+      if(/popup-blocked|operation-not-supported|web-storage-unsupported/.test((e&&e.code)||'')){try{await auth.signInWithRedirect(prov);return}catch(e2){e=e2}}
+      const m=friendly(e);if(m)diag(m,true)}
+  };
+  const login=()=>{S.ready=true;st.textContent='Entre para abrir seu espaço.';$('#view').innerHTML='<div class="card empty"><b>Entre com a sua conta Google</b>Seus dados ficam na sua conta, só você vê.'+(inApp?'<p class="status" style="margin:10px 0 0">Você parece estar dentro de outro app (WhatsApp, Instagram…). O Google bloqueia o login aqui: toque em "Abrir no Safari" e entre por lá.</p>':'')+'<div class="actions" style="justify-content:center;margin-top:16px"><button class="btn primary" id="gin">Entrar com Google</button></div></div>';$('#gin').onclick=go};
+  auth.getRedirectResult().catch(e=>{const m=friendly(e);if(m)diag(m,true)});
   auth.onAuthStateChanged(u=>{
     if(!u){login();return}
     S.uid=u.uid;S.ready=false;

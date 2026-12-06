@@ -53,3 +53,10 @@ No GitHub, abra `index.html` > lápis (Edit) > cole a versão nova > Commit. O s
 
 Dentro de qualquer tarefa (ícone de anotação) há o botão **Enviar para o Google Agenda**, com repetição e lembrete.
 A conexão dura cerca de 1 hora por vez; depois basta clicar em conectar de novo.
+
+
+## Atalho na tela inicial do iPhone
+
+1. Abra o endereço do site no **Safari** (não dentro do WhatsApp/Instagram) e entre com o Google.
+2. Toque no botão de compartilhar (quadrado com seta) > **Adicionar à Tela de Início** > Adicionar.
+O ícone abre o site no Safari, já logado.
