@@ -636,6 +636,21 @@ button.stat.link:hover{transform:translateY(-2px)}
 .drow .dtop span{opacity:.7;font-size:13px}
 .dbar{height:12px;border-radius:99px;background:var(--glass);border:1px solid var(--line);margin-top:6px;overflow:hidden}
 .dbar i{display:block;height:100%;border-radius:99px;background:var(--c,var(--accent))}
+
+.pie{display:flex;gap:28px;align-items:center;flex-wrap:wrap}
+.pie-c{position:relative;width:min(220px,100%);aspect-ratio:1;flex:none}
+.pie-c svg{width:100%;height:100%;display:block}
+.pie-m{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;pointer-events:none;padding:0 22%}
+.pie-m b{font-size:30px;letter-spacing:-.03em;line-height:1}
+.pie-m span{font-size:12px;opacity:.7;margin-top:4px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pie-l{list-style:none;margin:0;padding:0;flex:1;min-width:200px;display:flex;flex-direction:column;gap:10px}
+.pie-l li{display:flex;align-items:center;gap:12px}
+.pie-l li i{width:14px;height:14px;border-radius:5px;background:var(--c);flex:none}
+.pie-l li div{flex:1;min-width:0;display:flex;flex-direction:column}
+.pie-l li span{font-size:12px;opacity:.65}
+.pie-l li em{font-style:normal;font-size:15px}
+.agrp{border-left:3px solid var(--c);padding-left:12px;margin:14px 0}
+.agrp .eyebrow{display:flex;align-items:center;gap:8px}
 body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
 </head><body><div class="app">
   <aside class="side" aria-label="Menu principal">
@@ -980,7 +995,7 @@ const ACCENTS={cobalt:['Cobalto','#1F4FF0','#E1EAFF','#6C9BFF','#16295A'],sky:['
 (function(){let c='';for(const k in ACCENTS){const [,l,ls,d,dk]=ACCENTS[k];
   c+=':root[data-accent="'+k+'"]{--accent:'+l+';--accent-soft:'+ls+'}@media (prefers-color-scheme:dark){:root[data-accent="'+k+'"]:not([data-theme="light"]){--accent:'+d+';--accent-soft:'+dk+'}}:root[data-theme="dark"][data-accent="'+k+'"]{--accent:'+d+';--accent-soft:'+dk+'}';}
   const s=document.createElement('style');s.textContent=c;document.head.appendChild(s)})();
-const profile=()=>{const p={name:'Daniela',intention:'Um dia de cada vez.',word:'',accent:'cobalt',wake:'07:00',sleep:'23:00',viewMode:'turno',...(S.docs.profile||{})};if(p.intention==='Um passo de cada vez, do meu jeito.')p.intention='Um dia de cada vez.';if(!ACCENTS[p.accent])p.accent='cobalt';return p};
+const profile=()=>{const p={name:'Daniela',intention:'Um dia de cada vez.',word:'',accent:'cobalt',wake:'07:00',sleep:'23:00',viewMode:'area',...(S.docs.profile||{})};if(p.intention==='Um passo de cada vez, do meu jeito.')p.intention='Um dia de cada vez.';if(!ACCENTS[p.accent])p.accent='cobalt';return p};
 S.qt='';S.qw='hoje';
 const focusIds=()=>{const f=profile().focus;return f&&f.date===todayStr()?f.ids:[]};
 const isFocus=id=>focusIds().includes(id);
@@ -1009,6 +1024,14 @@ function shiftBlock(list,label,num,rest){
   return '<div class="shift"><div class="eyebrow">'+label+' · '+list.length+(sumDur(list)?' · '+fmtDur(sumDur(list)):'')+'</div>'
    +list.map(t=>{const i=rest.indexOf(t),same=x=>x&&effShift(x)===effShift(t);
      return taskRow(t,todayStr(),false,true,num[t.id],{up:same(rest[i-1]),down:same(rest[i+1])})}).join('')+'</div>';
+}
+function areaBlocks(rest,num){
+  const order=areas().map(a=>a.id).concat(['']),g={};
+  rest.forEach(t=>{const k=t.area&&S.docs[t.area]?t.area:'';(g[k]=g[k]||[]).push(t)});
+  return order.filter(k=>g[k]&&g[k].length).map(k=>{
+    const a=areaOf(k),l=g[k],dn=l.filter(t=>isDone(t,todayStr())).length;
+    return '<div class="shift agrp" style="--c:'+esc(a.color)+'"><div class="eyebrow"><i class="dot" style="--c:'+esc(a.color)+'"></i>'+esc(a.name)+' · '+l.length+(sumDur(l)?' · '+fmtDur(sumDur(l)):'')+'</div>'
+     +l.map(t=>taskRow(t,todayStr(),false,true,num[t.id])).join('')+'</div>'}).join('');
 }
 function quickBar(){
   return '<form class="quick" id="quick" autocomplete="off"><input id="q-title" type="text" maxlength="140" value="'+esc(S.qt)+'" placeholder="O que vem à mente?" aria-label="Adicionar tarefa rápida"><div class="seg" role="group" aria-label="Quando">'+[['hoje','Hoje'],['amanha','Amanhã'],['dia','Todo dia'],['sem','Toda semana']].map(([k,l])=>'<button type="button" data-act="qw" data-v="'+k+'" aria-pressed="'+(S.qw===k)+'">'+l+'</button>').join('')+'</div><button class="btn primary" type="submit">Adicionar</button></form>';
@@ -1052,10 +1075,11 @@ function viewHoje(){
   if(foc.length)L+='<div class="card focus"><h2>Foco de hoje <small>'+foc.filter(t=>isDone(t,today)).length+' de '+foc.length+'</small></h2><div class="list">'+foc.map(t=>taskRow(t,today,false,true,num[t.id])).join('')+'</div></div>';
   if(late.length)R+='<div class="card"><h2>Atrasadas <small>'+late.length+'</small></h2><div class="list">'+late.slice(0,3).map(([t,s])=>taskRow(t,s,true)).join('')+'</div>'+(late.length>3?'<div class="more"><button class="btn" data-act="go" data-r="atrasadas">Ver todas as '+late.length+'</button></div>':'')+'</div>';
   const H0=h;h='';
-  const lista=p.viewMode==='lista';
-  h+='<div class="card"><h2>Para hoje <small>'+(ids.length?'':'estrela = prioridade (até 3)')+'</small></h2><div class="seg" role="group" aria-label="Organização" style="margin-bottom:10px"><button data-act="vm" data-v="turno" aria-pressed="'+!lista+'">Por turno</button><button data-act="vm" data-v="lista" aria-pressed="'+lista+'">Lista numerada</button></div>';
+  const vmode=p.viewMode||'area',lista=vmode==='lista';
+  h+='<div class="card"><h2>Para hoje <small>'+(ids.length?'':'estrela = prioridade (até 3)')+'</small></h2><div class="seg" role="group" aria-label="Organização" style="margin-bottom:10px"><button data-act="vm" data-v="area" aria-pressed="'+(vmode==='area')+'">Por área</button><button data-act="vm" data-v="turno" aria-pressed="'+(vmode==='turno')+'">Por turno</button><button data-act="vm" data-v="lista" aria-pressed="'+lista+'">Lista numerada</button></div>';
   if(!rest.length)h+='<div class="empty"><b>'+(due.length?'Tudo no foco':'Dia livre')+'</b>'+(due.length?'As demais tarefas já estão no foco.':'Nada agendado para hoje.')+'</div>';
   else if(lista)h+='<div class="list">'+rest.map((t,i)=>{const same=x=>x&&effShift(x)===effShift(t);return taskRow(t,today,false,true,num[t.id],{up:same(rest[i-1]),down:same(rest[i+1])})}).join('')+'</div>';
+  else if(vmode==='area')h+=areaBlocks(rest,num);
   else h+=SHIFTS.map(([k,l])=>shiftBlock(rest.filter(t=>effShift(t)===k),l,num,rest)).join('');
   h+=moreBtn('hoje',restAll.length,S.hojeN||10);
   h+='</div>';
@@ -1174,14 +1198,19 @@ function dedication(){
     const k=t.area&&S.docs[t.area]?t.area:'';
     const o=m[k]||(m[k]={k,n:0,min:0});o.n+=n;o.min+=n*(t.dur||0);tot+=n;totMin+=n*(t.dur||0);
   });
-  const rows=Object.values(m).sort((a,b)=>b.n-a.n),max=rows.length?rows[0].n:1;
+  const rows=Object.values(m).sort((a,b)=>b.n-a.n);
   let h='<div class="card"><h2>Onde você mais se dedicou <small>'+tot+(tot===1?' tarefa feita':' tarefas feitas')+(totMin?' · '+fmtDur(totMin):'')+'</small></h2>'
    +'<div class="seg" role="group" aria-label="Período do painel" style="margin:4px 0 14px">'+RDP.map(([k,l])=>'<button data-act="rdp" data-v="'+k+'" aria-pressed="'+(per===k)+'">'+l+'</button>').join('')+'</div>';
   if(!rows.length)return h+'<div class="empty"><b>Nada concluído neste período</b>Conclua tarefas para ver aqui suas áreas mais ativas.</div></div>';
-  h+='<div class="dedic">'+rows.map((r,i)=>{const a=areaOf(r.k),pc=Math.round(r.n/tot*100);
-    return '<div class="drow"><div class="dtop"><b>'+(i===0?'★ ':'')+esc(a.name)+'</b><span>'+r.n+(r.n===1?' tarefa':' tarefas')+(r.min?' · '+fmtDur(r.min):'')+' · '+pc+'%</span></div><div class="dbar" role="img" aria-label="'+esc(a.name)+': '+pc+'%"><i style="width:'+(r.n/max*100).toFixed(1)+'%;--c:'+esc(a.color)+'"></i></div></div>'}).join('')+'</div>';
+  let off=0;
+  const segs=rows.map(r=>{const a=areaOf(r.k),pct=r.n/tot*100,gap=rows.length>1?.8:0,len=Math.max(pct-gap,.2);
+    const s='<circle class="seg" r="15.9155" cx="21" cy="21" fill="none" stroke="'+esc(a.color)+'" stroke-width="6.5" stroke-dasharray="'+len.toFixed(2)+' '+(100-len).toFixed(2)+'" stroke-dashoffset="'+(25-off).toFixed(2)+'"><title>'+esc(a.name)+': '+r.n+' ('+Math.round(pct)+'%)</title></circle>';
+    off+=pct;return s}).join('');
   const top=areaOf(rows[0].k);
-  return h+'<p class="status" style="margin:12px 0 0">Sua área mais ativa é <b>'+esc(top.name)+'</b>'+(rows.length>1?', e a que menos aparece é '+esc(areaOf(rows[rows.length-1].k).name):'')+'. Conta todas as áreas, sem depender do filtro do menu.</p></div>';
+  h+='<div class="pie"><div class="pie-c"><svg viewBox="0 0 42 42" role="img" aria-label="Gráfico de pizza das áreas com mais tarefas concluídas"><circle r="15.9155" cx="21" cy="21" fill="none" stroke="var(--glass)" stroke-width="6.5"/>'+segs+'</svg>'
+   +'<div class="pie-m"><b>'+Math.round(rows[0].n/tot*100)+'%</b><span>'+esc(top.name)+'</span></div></div>'
+   +'<ul class="pie-l">'+rows.map((r,i)=>{const a=areaOf(r.k);return '<li><i style="--c:'+esc(a.color)+'"></i><div><b>'+(i===0?'★ ':'')+esc(a.name)+'</b><span>'+r.n+(r.n===1?' tarefa':' tarefas')+(r.min?' · '+fmtDur(r.min):'')+'</span></div><em>'+Math.round(r.n/tot*100)+'%</em></li>'}).join('')+'</ul></div>';
+  return h+'<p class="status" style="margin:14px 0 0">Sua área mais ativa é <b>'+esc(top.name)+'</b>'+(rows.length>1?', e a que menos aparece é '+esc(areaOf(rows[rows.length-1].k).name):'')+'. Conta todas as áreas, sem depender do filtro do menu.</p></div>';
 }
 function viewRev(){
   const today=todayStr(),f=S.rev;
