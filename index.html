@@ -654,6 +654,64 @@ button.stat.link:hover{transform:translateY(-2px)}
 
 .gnext{display:flex;flex-direction:column;gap:2px;background:var(--accent-soft,rgba(31,79,240,.1));border-radius:16px;padding:12px 14px;margin:6px 0 10px}
 .gnext span{font-size:13px;opacity:.75}
+
+/* ===== ux v23: linhas de tarefa e mobile ===== */
+.row .t[data-act]{cursor:pointer}
+.row .t>span{display:block;line-height:1.55}
+.row .t>span .dot{display:inline-block;vertical-align:middle;margin-right:7px;position:relative;top:-1px}
+.row .t>span .tag{display:inline-block;margin-left:8px;vertical-align:baseline}
+@media (max-width:820px){
+ .hide-m{display:none!important}
+ .card{padding:18px 16px;border-radius:26px}
+ .card>h2{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px;font-size:22px}
+ .card>h2 small{font-size:12px}
+ .row{gap:10px;padding:13px 0;align-items:flex-start}
+ .row .check{margin-top:2px}
+ .row .num{width:24px;height:24px;font-size:12px;margin-top:3px;flex:none}
+ .row .t b{font-size:16px;line-height:1.3}
+ .row .icon-btn{width:40px;height:40px}
+ .agrp{padding-left:12px;margin:14px 0 6px}
+ .shift .eyebrow{font-size:11px;letter-spacing:.08em}
+ .seg{max-width:100%;overflow-x:auto;scrollbar-width:none}
+ .seg::-webkit-scrollbar{display:none}
+ .seg button{white-space:nowrap}
+ #view{padding-bottom:150px}
+ .stats.s3{gap:10px}
+}
+@media (max-width:420px){
+ .app{padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
+ .head h1{font-size:30px}
+}
+
+/* ===== ux v23 mobile: topo compacto ===== */
+@media (max-width:820px){
+ .hero{min-height:0!important;padding:20px 18px!important;border-radius:26px!important;display:block}
+ .hero::before{width:190px!important;right:-60px!important;top:-70px!important;opacity:.9}
+ .hero>div:first-of-type{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:0!important;padding:0!important;max-width:100%!important}
+ .hero .rad{width:64px!important;height:64px!important;right:16px!important;top:14px!important}
+ .hero h1{font-size:18px!important;line-height:1.2!important;margin:8px 0 0!important}
+ .hero h1 em{font-size:38px!important;margin-top:2px}
+ .hero .quote{font-size:14px!important;margin-top:8px!important;max-width:34ch}
+ .hero-side{margin-top:12px;width:auto!important;flex-direction:row!important;gap:8px!important;align-items:center!important}
+ .hero-side .btn.primary,.hero .btn.primary{display:none!important}
+ .hero .btn{padding:8px 14px!important;min-height:0!important;font-size:13px!important}
+ .quick{flex-wrap:wrap!important;padding:6px 6px 8px 16px!important;gap:4px 6px!important}
+ .quick input{flex:1 1 55%!important}
+ .quick .seg{order:3;width:100%;margin:0 0 2px;padding:0;border:0;background:transparent;display:flex;gap:6px;overflow-x:auto}
+ .quick .btn{padding:10px 16px!important;min-height:0!important}
+ .stats.s3{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
+ .stats.s3 .stat{padding:14px 12px!important;border-radius:22px!important}
+ .stats.s3 .stat b{font-size:24px!important}
+ .stats.s3 .stat span{font-size:11.5px!important;line-height:1.25}
+ .card.next{padding:20px 18px!important}
+ .card.next h3,.card.next b{font-size:22px}
+}
+
+@media (max-width:820px){
+ .row{flex-wrap:wrap}
+ .row>.tag{flex:0 0 100%;order:9;background:transparent!important;border:0!important;padding:0 0 0 72px!important;margin:-6px 0 0;font-size:12.5px;text-align:left;border-radius:0}
+ .head .btn[data-act="new"]{display:none}
+}
 body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
 </head><body><div class="app">
   <aside class="side" aria-label="Menu principal">
@@ -984,11 +1042,11 @@ function taskRow(t,date,late,star,num,mv){
   if(g)meta.push('meta: '+esc(g.title));
   return '<div class="row'+(d?' done':'')+'">'+(num?'<span class="num" aria-label="Ordem '+num+'">'+num+'</span>':'')
    +'<button class="check" style="--c:'+esc(a.color)+'" role="checkbox" aria-checked="'+d+'" aria-label="Concluir '+esc(t.title)+'" data-act="tog" data-id="'+t.id+'" data-date="'+date+'">'+ICON.check+'</button>'
-   +'<div class="t"><b>'+esc(t.title)+'</b><span><i class="dot" style="--c:'+esc(a.color)+'"></i>'+meta.join(' · ')+(t.important?'<span class="tag imp">importante</span>':'')+(late?'<span class="tag late">venceu '+fmtShort(date)+'</span>':'')+'</span>'+microHtml(t,date,d)+'</div>'
+   +'<div class="t" data-act="tpage" data-id="'+t.id+'"><b>'+esc(t.title)+'</b><span><i class="dot" style="--c:'+esc(a.color)+'"></i>'+meta.join(' · ')+(t.important?'<span class="tag imp">importante</span>':'')+(hasPage(t)?'<span class="tag">com notas</span>':'')+(late?'<span class="tag late">venceu '+fmtShort(date)+'</span>':'')+'</span>'+microHtml(t,date,d)+'</div>'
    +(mv?'<span class="mv"><button class="icon-btn" aria-label="Subir" data-act="mv" data-id="'+t.id+'" data-d="-1"'+(mv.up?'':' disabled')+'>'+ICON.up+'</button><button class="icon-btn" aria-label="Descer" data-act="mv" data-id="'+t.id+'" data-d="1"'+(mv.down?'':' disabled')+'>'+ICON.down+'</button></span>':'')
    +(star?'<button class="icon-btn" aria-label="Marcar como prioridade" aria-pressed="'+isFocus(t.id)+'" data-act="star" data-id="'+t.id+'" style="font-size:17px;'+(isFocus(t.id)?'color:var(--warn)':'')+'">'+(isFocus(t.id)?'★':'☆')+'</button>':'')
-   +'<button class="icon-btn'+(hasPage(t)?' has':'')+'" aria-label="'+(hasPage(t)?'Abrir anotações':'Anotar')+'" title="Anotações" data-act="tpage" data-id="'+t.id+'">'+ICON.note+'</button>'
-   +'<button class="icon-btn" aria-label="Editar" data-act="edit" data-id="'+t.id+'">'+ICON.edit+'</button></div>';
+   +'<button class="icon-btn hide-m'+(hasPage(t)?' has':'')+'" aria-label="'+(hasPage(t)?'Abrir anotações':'Anotar')+'" title="Anotações" data-act="tpage" data-id="'+t.id+'">'+ICON.note+'</button>'
+   +'<button class="icon-btn hide-m" aria-label="Editar" data-act="edit" data-id="'+t.id+'">'+ICON.edit+'</button></div>';
 }
 const byTime=(a,b)=>(a.time||'99:99').localeCompare(b.time||'99:99')||a.title.localeCompare(b.title);
 const dueOn=(s)=>tasks().filter(t=>occursOn(t,s)).sort(seqOrder);
