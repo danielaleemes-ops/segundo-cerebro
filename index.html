@@ -754,6 +754,16 @@ button.stat.link:hover{transform:translateY(-2px)}
 .hrow em{font-style:normal;font-size:12px;opacity:.65}
 .hrow .dot{display:inline-block;margin-right:7px}
 @media(max-width:620px){.hstats{grid-template-columns:1fr 1fr 1fr}.hstats b{font-size:17px}.hday .hd{width:78px;font-size:13px}}
+
+/* áreas visíveis */
+.avis{padding:14px 16px!important}
+.avh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.avh .btn{min-height:36px;padding:6px 14px;font-size:13px}
+.avchips{flex-wrap:wrap}
+.avchips .chip{display:inline-flex;align-items:center;gap:7px}
+.avchips .chip[aria-pressed="false"]{opacity:.5;text-decoration:line-through}
+.avchips .chip .cnt{font-size:11px;opacity:.7;margin-left:2px}
+@media(max-width:820px){.avchips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -4px;padding:0 4px 2px}.avchips::-webkit-scrollbar{display:none}.avchips .chip{flex:none;white-space:nowrap}}
 body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
 </head><body><div class="app">
   <aside class="side" aria-label="Menu principal">
@@ -869,8 +879,8 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const byKind=k=>Object.entries(S.docs).filter(([,d])=>d.kind===k).map(([id,d])=>({...d,id}));
 const areas=()=>byKind('area').sort((a,b)=>(a.order||0)-(b.order||0));
-let IGN=false;
-const tasks=()=>byKind('task').filter(t=>!t.archived&&(IGN||S.area==='all'||t.area===S.area));
+let IGN=false,HIDE=null;
+const tasks=()=>byKind('task').filter(t=>!t.archived&&(IGN||S.area==='all'||t.area===S.area)&&!(HIDE&&HIDE.has(t.area||'')));
 const allTasks=()=>byKind('task');
 const goals=()=>byKind('goal').filter(g=>S.area==='all'||g.area===S.area);
 const areaOf=id=>areas().find(a=>a.id===id)||{name:'Sem área',color:'#8A93A6',id:''};
@@ -1198,7 +1208,7 @@ function viewHoje(){
     up+='<div class="row"><div class="t"><b class="cap">'+(i===1?'Amanhã':pd(s).toLocaleDateString('pt-BR',{weekday:'long'}))+' · '+fmtShort(s)+'</b><span>'+l.slice(0,4).map(t=>esc(t.title)).join(' · ')+(l.length>4?' · +'+(l.length-4):'')+'</span></div>'+(tm>=300?'<span class="tag imp">dia cheio</span>':'')+'<span class="tag">'+l.length+(tm?' · '+fmtDur(tm):'')+'</span></div>'}
   // google card movido para o topo
   R+='<div class="card"><h2>Semana à frente <small>'+(wk?wk+' tarefas · '+(fmtDur(wm)||'sem duração'):'')+'</small></h2><div class="list">'+(up||'<div class="empty">Nenhuma tarefa nos próximos dias.</div>')+'</div></div>';
-  h+='<div class="hgrid"><div class="hl">'+sleepCard(true)+gCard(todayStr())+L+'</div><div class="hr">'+R+'</div></div>';
+  h+='<div class="hgrid"><div class="hl">'+areaVis()+sleepCard(true)+gCard(todayStr())+L+'</div><div class="hr">'+R+'</div></div>';
   return h;
 }
 function viewDia(){
@@ -1361,7 +1371,8 @@ function render(){
   const v={busca:viewBusca,atrasadas:viewAtrasadas,hoje:viewHoje,dia:viewDia,tempo:viewTempo,biblia:viewBiblia,financas:viewFin,calendario:viewCal,rotinas:viewRotinas,metas:viewMetas,revisoes:viewRev}[S.route]||viewHoje;
   const ae=document.activeElement,keepId=ae&&ae.id&&$('#view').contains(ae)?ae.id:null,keepSel=keepId&&ae.selectionStart!=null?[ae.selectionStart,ae.selectionEnd]:null;
   IGN=S.route==='dia'||S.route==='calendario';
-  try{$('#view').innerHTML=v()}finally{IGN=false}
+  HIDE=S.route==='hoje'?new Set((S.docs.profile||{}).hideAreas||[]):null;
+  try{$('#view').innerHTML=v()}finally{IGN=false;HIDE=null}
   if(keepId){const el=document.getElementById(keepId);if(el){el.focus();if(keepSel&&el.setSelectionRange){try{el.setSelectionRange(keepSel[0],keepSel[1])}catch(e){}}}}
   $('#fab').innerHTML=ICON.plus;$('#fab').dataset.act=S.route==='financas'?'newfin':S.route==='metas'?(S.msub==='oracao'?'newprayer':'newgoal'):'new';
 }
@@ -2251,6 +2262,24 @@ function histCard(){
      +'</div></details>'}).join('')+'</div></div>';
   return h;
 }
+/* ===== Áreas visíveis na home ===== */
+function areaVis(){
+  const as=areas();if(as.length<2)return '';
+  const hid=new Set((S.docs.profile||{}).hideAreas||[]),today=todayStr();
+  const cnt={};
+  const save_=HIDE;HIDE=null;
+  try{tasks().filter(t=>occursOn(t,today)).forEach(t=>{const k=t.area&&S.docs[t.area]?t.area:'';cnt[k]=(cnt[k]||0)+1})}finally{HIDE=save_}
+  const items=as.map(a=>[a.id,a.name,a.color]).concat(cnt['']?[['_none','Sem área','#9AA0AA']]:[]);
+  const nh=items.filter(([id])=>hid.has(id==='_none'?'':id)).length;
+  return '<div class="card avis"><div class="avh"><b>Áreas na home</b>'+(nh?'<button class="btn ghost" data-act="showallareas">Mostrar todas</button>':'<span class="status">toque para ocultar</span>')+'</div>'
+   +'<div class="chips avchips" role="group" aria-label="Áreas visíveis">'+items.map(([id,n,c])=>{const on=!hid.has(id==='_none'?'':id);
+     return '<button type="button" class="chip" data-act="hidearea" data-v="'+esc(id)+'" aria-pressed="'+on+'" style="--c:'+esc(c)+'"><i class="dot" style="--c:'+esc(c)+'"></i>'+esc(n)+'<span class="cnt">'+(cnt[id==='_none'?'':id]||0)+'</span></button>'}).join('')+'</div></div>';
+}
+function toggleAreaVis(id){
+  const k=id==='_none'?'':id,p=S.docs.profile||{},h=new Set(p.hideAreas||[]);
+  if(h.has(k))h.delete(k);else h.add(k);
+  save('profile',{...p,kind:'profile',hideAreas:[...h]});
+}
 const PALETTE=['#E0607E','#4C8DF0','#9B73E6','#E0A33A','#3DB27E','#26A5B5','#8A93A6'];
 let wdSel=[],editing=null;
 const opt=(v,l,sel)=>'<option value="'+esc(v)+'"'+(sel?' selected':'')+'>'+esc(l)+'</option>';
@@ -2403,6 +2432,8 @@ document.addEventListener('click',e=>{
     case 'sleepedit':S.slEdit=true;render();break;
     case 'sleepcancel':S.slEdit=false;render();break;
     case 'hp':S.hp=+b.dataset.v;render();break;
+    case 'hidearea':toggleAreaVis(b.dataset.v);break;
+    case 'showallareas':save('profile',{...(S.docs.profile||{}),kind:'profile',hideAreas:[]});break;
     case 'spent':spentSave(b.dataset.m);break;
     case 'spentok':if(!spentSave($('#sp-m').value))$('#sp-m').focus();break;
     case 'spentskip':SP=null;closeModal();break;
