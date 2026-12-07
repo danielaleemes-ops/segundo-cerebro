@@ -712,6 +712,25 @@ button.stat.link:hover{transform:translateY(-2px)}
  .row>.tag{flex:0 0 100%;order:9;background:transparent!important;border:0!important;padding:0 0 0 72px!important;margin:-6px 0 0;font-size:12.5px;text-align:left;border-radius:0}
  .head .btn[data-act="new"]{display:none}
 }
+
+/* sono + feito hoje */
+.sleepcard{border:1.5px solid var(--accent)!important;gap:12px;display:flex;flex-direction:column}
+.sleepcard h2{margin:0}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media(max-width:620px){.three{grid-template-columns:1fr 1fr}.three .field:first-child{grid-column:1/-1}}
+.sleepsum{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding-top:16px!important;padding-bottom:16px!important}
+.sleepsum b{font-size:18px;font-weight:400}
+.sleepsum .btn{min-height:40px;padding:8px 16px}
+.blk[data-act]{cursor:pointer}
+.blk.ok.act{display:flex;align-items:center;justify-content:center;color:#fff;opacity:1;min-width:16px;box-shadow:0 0 0 2px var(--surface)}
+.blk.ok.act b{font-size:10px;line-height:1}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--muted);margin-top:8px}
+.legend .lg{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--accent);opacity:.35;margin-right:6px;vertical-align:-1px}
+.legend .lg.ok{opacity:1;background:var(--accent)}
+.legend .lg.gev{background:#8A93A6;opacity:.6}
+.row.done .num{background:var(--accent);color:#fff}
+
+.sleepcard input[type=time]{padding:0 8px!important;font-size:15px!important;min-width:0}
 body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
 </head><body><div class="app">
   <aside class="side" aria-label="Menu principal">
@@ -846,8 +865,9 @@ function isDone(t,s){return !!(t.done&&t.done[s])}
 function toggleDone(id,s){
   const t={...S.docs[id]};const done={...(t.done||{})};
   const on=!done[s];
-  if(on)done[s]=true;else delete done[s];
-  t.done=done;persist(id,t);
+  const at={...(t.doneAt||{})};
+  if(on){done[s]=true;at[s]=Date.now()}else{delete done[s];delete at[s]}
+  t.done=done;t.doneAt=at;persist(id,t);
   const g=t.goalId&&S.docs[t.goalId];
   if(g&&g.auto){const step=g.step||1;setGoalValue(t.goalId,(g.current||0)+(on?step:-step))}
   render();
@@ -1073,7 +1093,9 @@ function streak(){
 }
 function dayStats(){
   const today=todayStr(),p=profile(),now=new Date(),nowM=now.getHours()*60+now.getMinutes();
-  let wake=toMin(p.wake),sleep=toMin(p.sleep);
+  const rec=S.docs['day_'+today]||{};
+  let wake=toMin(rec.wake||p.wake),sleep=toMin(rec.sleepAt||p.sleep);
+  if(rec.sleepAt&&sleep<=wake)sleep=1439;
   if(sleep<=wake){wake=7*60;sleep=23*60}
   const due=dueOn(today),undone=due.filter(t=>!isDone(t,today));
   const left=Math.max(0,sleep-Math.max(nowM,wake));
@@ -1115,7 +1137,7 @@ function viewHoje(){
   const D=dayStats(),today=D.today,p=profile();
   const hero='<div class="hero">'+'<svg class="rad" viewBox="0 0 120 120" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1"><line x1="76.00" y1="60.00" x2="116.00" y2="60.00"/><line x1="74.78" y1="66.12" x2="111.74" y2="81.43"/><line x1="71.31" y1="71.31" x2="99.60" y2="99.60"/><line x1="66.12" y1="74.78" x2="81.43" y2="111.74"/><line x1="60.00" y1="76.00" x2="60.00" y2="116.00"/><line x1="53.88" y1="74.78" x2="38.57" y2="111.74"/><line x1="48.69" y1="71.31" x2="20.40" y2="99.60"/><line x1="45.22" y1="66.12" x2="8.26" y2="81.43"/><line x1="44.00" y1="60.00" x2="4.00" y2="60.00"/><line x1="45.22" y1="53.88" x2="8.26" y2="38.57"/><line x1="48.69" y1="48.69" x2="20.40" y2="20.40"/><line x1="53.88" y1="45.22" x2="38.57" y2="8.26"/><line x1="60.00" y1="44.00" x2="60.00" y2="4.00"/><line x1="66.12" y1="45.22" x2="81.43" y2="8.26"/><line x1="71.31" y1="48.69" x2="99.60" y2="20.40"/><line x1="74.78" y1="53.88" x2="111.74" y2="38.57"/><circle cx="60" cy="60" r="12"/></svg>'+'<div style="min-width:0"><div class="eyebrow">'+esc(fmtLong(today))+'</div><h1>'+greeting()+(p.name?',<em>'+esc(p.name)+'</em>':'')+'</h1><p class="quote">'+esc(p.intention)+'</p></div><div class="hero-side">'+(p.word?'<span class="word"><small>palavra do ano</small>'+esc(p.word)+'</span>':'')+'<span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="profile">Meu espaço</button><button class="btn primary" data-act="new">'+ICON.plus+'Nova tarefa</button></span></div></div>';
   if(!allTasks().length&&S.ready)return hero+emptyStart();
-  const due=D.due,num={};due.forEach((t,i)=>num[t.id]=i+1);
+  const due=D.due,num=orderNums(due,today);
   const late=[];tasks().forEach(t=>lateDates(t,today).forEach(s=>late.push([t,s])));
   late.sort((a,b)=>a[1].localeCompare(b[1]));
   const done=due.filter(t=>isDone(t,today)).length;
@@ -1151,7 +1173,7 @@ function viewHoje(){
     up+='<div class="row"><div class="t"><b class="cap">'+(i===1?'Amanhã':pd(s).toLocaleDateString('pt-BR',{weekday:'long'}))+' · '+fmtShort(s)+'</b><span>'+l.slice(0,4).map(t=>esc(t.title)).join(' · ')+(l.length>4?' · +'+(l.length-4):'')+'</span></div>'+(tm>=300?'<span class="tag imp">dia cheio</span>':'')+'<span class="tag">'+l.length+(tm?' · '+fmtDur(tm):'')+'</span></div>'}
   // google card movido para o topo
   R+='<div class="card"><h2>Semana à frente <small>'+(wk?wk+' tarefas · '+(fmtDur(wm)||'sem duração'):'')+'</small></h2><div class="list">'+(up||'<div class="empty">Nenhuma tarefa nos próximos dias.</div>')+'</div></div>';
-  h+='<div class="hgrid"><div class="hl">'+gCard(todayStr())+L+'</div><div class="hr">'+R+'</div></div>';
+  h+='<div class="hgrid"><div class="hl">'+sleepCard(true)+gCard(todayStr())+L+'</div><div class="hr">'+R+'</div></div>';
   return h;
 }
 function viewDia(){
@@ -1163,24 +1185,30 @@ function viewDia(){
   let bar='<div class="day24" role="img" aria-label="Linha do tempo das 24 horas. Agora são '+clock+'. '+D.pctDay+'% do dia já passou.">'
    +'<i class="sl" style="left:0;width:'+pc(D.wake)+'"></i><i class="sl" style="left:'+pc(D.sleep)+';width:'+pc(1440-D.sleep)+'"></i>'
    +'<i class="el" style="width:'+pc(D.nowM)+'"></i>';
-  D.due.filter(t=>t.time).forEach(t=>{const a=areaOf(t.area),st=toMin(t.time),w=Math.max(t.dur||15,15);
-    bar+='<i class="blk'+(isDone(t,today)?' ok':'')+'" title="'+esc(t.title)+' · '+esc(t.time)+(t.dur?' · '+fmtDur(t.dur):'')+'" style="left:'+pc(st)+';width:'+pc(w)+';--c:'+esc(a.color)+'"></i>'});
+  const dnT=doneTodayList(D.due,today);
+  D.due.filter(t=>t.time&&!(isDone(t,today)&&t.doneAt&&t.doneAt[today])).forEach(t=>{const a=areaOf(t.area),st=toMin(t.time),w=Math.max(t.dur||15,15);
+    bar+='<i class="blk'+(isDone(t,today)?' ok':'')+'" role="button" tabindex="0" data-act="tpage" data-id="'+t.id+'" title="'+esc(t.title)+' · '+esc(t.time)+(t.dur?' · '+fmtDur(t.dur):'')+'" style="left:'+pc(st)+';width:'+pc(w)+';--c:'+esc(a.color)+'"></i>'});
+  dnT.forEach((x,i)=>{const t=x.t,a=areaOf(t.area),w=Math.max(x.min,15),st=Math.max(0,Math.min(x.at-w,1440-w));
+    bar+='<i class="blk ok act" role="button" tabindex="0" data-act="tpage" data-id="'+t.id+'" title="'+(i+1)+'. '+esc(t.title)+' · feita às '+fmtClock(x.at)+'" style="left:'+pc(st)+';width:'+pc(w)+';--c:'+esc(a.color)+'"><b>'+(i+1)+'</b></i>'});
   gEventsOn(today).filter(e=>!e.allDay&&e.start).forEach(e=>{const st=toMin(e.start),w=Math.max(e.end?toMin(e.end)-st:30,15);bar+='<i class="blk gev" title="'+esc(e.title)+' · Google" style="left:'+pc(st)+';width:'+pc(w)+';--c:#8A93A6"></i>'});
   bar+='<i class="nowl" style="left:'+pc(D.nowM)+'"></i></div>'
-   +'<div class="ticks" aria-hidden="true"><span>0h</span><span>6h</span><span>12h</span><span>18h</span><span>24h</span></div>';
+   +'<div class="ticks" aria-hidden="true"><span>0h</span><span>6h</span><span>12h</span><span>18h</span><span>24h</span></div>'
+   +'<div class="legend"><span><i class="lg ok"></i>feita (número = ordem dos seus checks)</span><span><i class="lg"></i>agendada</span>'+(G&&G.ev&&G.ev.length?'<span><i class="lg gev"></i>Google</span>':'')+'</div>';
   let cur=Math.max(D.nowM,D.wake),seq='';
   D.undone.forEach((t,i)=>{
     if(t.time&&toMin(t.time)>cur)cur=toMin(t.time);
     cur+=t.dur||0;
     const a=areaOf(t.area),over=cur>D.sleep;
-    seq+='<div class="row"><span class="num">'+(i+1)+'</span><button class="check" style="--c:'+esc(a.color)+'" role="checkbox" aria-checked="false" aria-label="Concluir '+esc(t.title)+'" data-act="tog" data-id="'+t.id+'" data-date="'+today+'">'+ICON.check+'</button><div class="t"><b>'+esc(t.title)+'</b><span><i class="dot" style="--c:'+esc(a.color)+'"></i>'+esc(a.name)+(t.dur?' · '+fmtDur(t.dur):' · sem duração')+'</span></div>'+(t.dur?'<span class="tag'+(over?' late':'')+'">'+(over?'passa da hora de dormir':'termina ~'+fmtClock(cur))+'</span>':'')+'</div>';
+    seq+='<div class="row"><span class="num">'+(dnT.length+i+1)+'</span><button class="check" style="--c:'+esc(a.color)+'" role="checkbox" aria-checked="false" aria-label="Concluir '+esc(t.title)+'" data-act="tog" data-id="'+t.id+'" data-date="'+today+'">'+ICON.check+'</button><div class="t"><b>'+esc(t.title)+'</b><span><i class="dot" style="--c:'+esc(a.color)+'"></i>'+esc(a.name)+(t.dur?' · '+fmtDur(t.dur):' · sem duração')+'</span></div>'+(t.dur?'<span class="tag'+(over?' late':'')+'">'+(over?'passa da hora de dormir':'termina ~'+fmtClock(cur))+'</span>':'')+'</div>';
   });
   const slackTxt=D.slack>=0?'sobram '+(fmtDur(D.slack)||'0 min'):'faltam '+fmtDur(-D.slack);
   let h=head('Meu dia','Agora são '+clock);
+  h+=sleepCard(false);
   h+='<div class="stats"><div class="stat"><b>'+D.pctDay+'%</b><span>das 24h já passou</span></div><div class="stat"><b>'+(fmtDur(D.left)||'0 min')+'</b><span>acordada até '+esc(fmtClock(D.sleep))+'</span></div><div class="stat"><b>'+(fmtDur(D.need)||'0 min')+'</b><span>de tarefas pendentes</span></div><div class="stat"><b style="color:'+(D.slack>=0?'var(--ok)':'var(--danger)')+'">'+(D.slack>=0?'+':'−')+(fmtDur(Math.abs(D.slack))||'0 min')+'</b><span>'+(D.slack>=0?'de folga':'além do que cabe')+'</span></div></div>';
-  h+='<div class="card"><h2>As 24 horas <small>sono '+esc(fmtClock(D.sleep))+' às '+esc(fmtClock(D.wake))+'</small></h2>'+bar
+  h+='<div class="card"><h2>As 24 horas <small>acordada das '+esc(fmtClock(D.wake))+' às '+esc(fmtClock(D.sleep))+'</small></h2>'+bar
    +'<p class="status" style="margin:12px 0 0">Você tem '+(fmtDur(D.left)||'0 min')+' acordada hoje. As pendências pedem '+(fmtDur(D.need)||'0 min')+', então '+slackTxt+'.'+(noDur?' '+noDur+(noDur===1?' tarefa está sem duração':' tarefas estão sem duração')+'; coloque o tempo para a conta ficar mais certa.':'')+'</p></div>';
   h+=gCard(today);
+  h+=doneCard(dnT,D.due.length);
   h+='<div class="card"><h2>O que cabe no resto do dia <small>estimativa em sequência</small></h2><div class="list">'+(seq||'<div class="empty"><b>Nada pendente</b>Aproveite o tempo livre.</div>')+'</div></div>';
   h+='<div class="card tip"><div class="eyebrow">Conselho de hoje</div><b>'+esc(tip[0])+'</b><p>'+esc(tip[1])+'</p></div>';
   h+='<div class="card"><h2>Como priorizar</h2><div class="list">'+ADVICE.map(a=>'<div class="row"><div class="t"><b>'+esc(a[0])+'</b><span style="display:block">'+esc(a[1])+'</span></div></div>').join('')+'</div></div>';
@@ -2104,6 +2132,64 @@ function spentSave(m){
   if(t){const sp={...(t.spent||{}),[SP.s]:Math.min(m,1440)};persist(SP.id,{...t,spent:sp,dur:t.dur||Math.min(m,1440)})}
   SP=null;closeModal();toast('Tempo registrado: '+fmtDur(m));return true;
 }
+/* ===== Sono dinâmico, ordem dos checks, Feito hoje ===== */
+// numeração: feitas pela ordem do check (1..k), pendentes continuam (k+1..)
+function orderNums(due,today){
+  const dn=due.filter(t=>isDone(t,today)),pen=due.filter(t=>!isDone(t,today)),num={};
+  const at=t=>(t.doneAt&&t.doneAt[today])||0;
+  dn.map((t,i)=>({t,i})).sort((a,b)=>(at(a.t)-at(b.t))||(a.i-b.i)).forEach((x,i)=>num[x.t.id]=i+1);
+  pen.forEach((t,i)=>num[t.id]=dn.length+i+1);
+  return num;
+}
+// feitas de hoje, na ordem em que foram marcadas, com horário e tempo
+function doneTodayList(due,today){
+  const num=orderNums(due,today);
+  return due.filter(t=>isDone(t,today)).sort((a,b)=>num[a.id]-num[b.id]).map(t=>{
+    const ms=t.doneAt&&t.doneAt[today],d=ms?new Date(ms):null;
+    const at=d?d.getHours()*60+d.getMinutes():(t.time?toMin(t.time)+(t.dur||0):0);
+    return {t,at,known:!!ms,min:(t.spent&&t.spent[today])||t.dur||0};
+  });
+}
+function doneCard(list,total){
+  if(!list.length)return '<div class="card"><h2>Feito hoje <small>0 de '+total+'</small></h2><div class="empty"><b>Ainda nada marcado</b>Cada check vira um número na ordem em que você concluir.</div></div>';
+  const min=list.reduce((s,x)=>s+x.min,0);
+  return '<div class="card"><h2>Feito hoje <small>'+list.length+' de '+total+(min?' · '+fmtDur(min):'')+'</small></h2><div class="list">'
+   +list.map((x,i)=>{const t=x.t,a=areaOf(t.area);
+     return '<div class="row done"><span class="num">'+(i+1)+'</span><button class="check on" style="--c:'+esc(a.color)+'" role="checkbox" aria-checked="true" aria-label="Desfazer '+esc(t.title)+'" data-act="tog" data-id="'+t.id+'" data-date="'+todayStr()+'">'+ICON.check+'</button>'
+      +'<div class="t" data-act="tpage" data-id="'+t.id+'"><b>'+esc(t.title)+'</b><span><i class="dot" style="--c:'+esc(a.color)+'"></i>'+esc(a.name)+(x.known?' · às '+fmtClock(x.at):'')+(x.min?' · '+fmtDur(x.min):'')+'</span></div></div>'}).join('')+'</div></div>';
+}
+// ---- sono ----
+const SLCH=[[300,'5h'],[360,'6h'],[420,'7h'],[480,'8h'],[540,'9h'],[600,'10h']];
+function sleepAvg(){
+  const t=todayStr(),v=[];for(let k=0;k<7;k++){const r=S.docs['day_'+addDays(t,-k)];if(r&&r.slept>0)v.push(r.slept)}
+  return v.length>=2?Math.round(v.reduce((a,b)=>a+b,0)/v.length):0;
+}
+function sleepCard(compact){
+  const today=todayStr(),rec=S.docs['day_'+today],p=profile();
+  if(rec&&!S.slEdit){
+    if(compact)return '';
+    const av=sleepAvg();
+    return '<div class="card sleepsum"><div><div class="eyebrow">Sua noite</div><b>Dormiu '+esc(fmtDur(rec.slept)||'—')+'</b><span class="status"> · acordou às '+esc(rec.wake)+' · dorme hoje às '+esc(rec.sleepAt)+(av?' · média de 7 dias: '+esc(fmtDur(av)):'')+'</span></div><button class="btn ghost" data-act="sleepedit">Editar</button></div>';
+  }
+  const n=new Date(),nm=n.getHours()*60+n.getMinutes();
+  const wk=rec?rec.wake:(nm<12*60?fmtClock(nm):p.wake),bd=rec?rec.sleepAt:p.sleep,hs=rec&&rec.slept?+(rec.slept/60).toFixed(2):'';
+  return '<div class="card sleepcard"><h2>Como foi a sua noite?</h2><p class="status" style="margin:0">Seus horários mudam, então me conte: assim o Meu dia calcula o tempo que você realmente tem hoje.</p>'
+   +'<div class="chips" role="group" aria-label="Quanto você dormiu">'+SLCH.map(([m,l])=>'<button type="button" class="chip" data-act="slchip" data-m="'+m+'" aria-pressed="'+(hs&&Math.round(hs*60)===m)+'">'+l+'</button>').join('')+'</div>'
+   +'<div class="three"><div class="field"><label for="sl-h">Dormi (horas)</label><input id="sl-h" type="number" min="0.5" max="16" step="0.25" inputmode="decimal" value="'+hs+'" placeholder="Ex.: 7,5"></div>'
+   +'<div class="field"><label for="sl-w">Acordei às</label><input id="sl-w" type="time" value="'+esc(wk)+'"></div>'
+   +'<div class="field"><label for="sl-b">Vou dormir hoje às</label><input id="sl-b" type="time" value="'+esc(bd)+'"></div></div>'
+   +'<div class="actions" style="justify-content:flex-start"><button class="btn primary" data-act="sleepsave">Salvar</button>'+(rec?'<button class="btn ghost" data-act="sleepcancel">Cancelar</button>':'')+'</div></div>';
+}
+function sleepChip(m){const i=$('#sl-h');if(i)i.value=(m/60).toString();document.querySelectorAll('.sleepcard .chip').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.m===+m)))}
+function sleepSave(){
+  const h=parseFloat(String($('#sl-h').value).replace(',','.')),w=$('#sl-w').value,b=$('#sl-b').value;
+  if(!(h>0)){$('#sl-h').focus();toast('Diga quantas horas você dormiu');return}
+  if(!w||!b){toast('Preencha os horários');return}
+  const t=todayStr();
+  S.slEdit=false;
+  persist('day_'+t,{kind:'day',date:t,slept:Math.round(Math.min(h,16)*60),wake:w,sleepAt:b});
+  render();toast('Noite registrada. Seu dia foi recalculado.');
+}
 const PALETTE=['#E0607E','#4C8DF0','#9B73E6','#E0A33A','#3DB27E','#26A5B5','#8A93A6'];
 let wdSel=[],editing=null;
 const opt=(v,l,sel)=>'<option value="'+esc(v)+'"'+(sel?' selected':'')+'>'+esc(l)+'</option>';
@@ -2234,6 +2320,10 @@ document.addEventListener('click',e=>{
     case 'newrev':openTask(null,{freq:S.rev,review:true,start:todayStr(),weekdays:S.rev==='weekly'?[0]:[]});break;
     case 'edit':openTask(id);break;
     case 'rdp':S.rd=b.dataset.v;render();break;
+    case 'slchip':sleepChip(b.dataset.m);break;
+    case 'sleepsave':sleepSave();break;
+    case 'sleepedit':S.slEdit=true;render();break;
+    case 'sleepcancel':S.slEdit=false;render();break;
     case 'spent':spentSave(b.dataset.m);break;
     case 'spentok':if(!spentSave($('#sp-m').value))$('#sp-m').focus();break;
     case 'spentskip':SP=null;closeModal();break;
