@@ -1098,6 +1098,67 @@ h1,h2,h3{font-weight:500!important;letter-spacing:-.01em!important}
 .hero .rad{width:42px!important;height:42px!important;right:17px!important;top:11px!important}
 .swfg{overflow:hidden}
 .row.wrow{box-shadow:inset 5px 0 0 var(--uc,transparent)}
+
+/* ===== v35 fluxo, menu expansível, contraste ===== */
+:root,:root[data-accent]{--ink:#1A0615!important;--muted:#564B5E!important;--line:rgba(26,6,21,.12)!important;--surface:#F3F1F5!important}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]),:root:not([data-theme="light"])[data-accent]{--ink:#FFF7FD!important;--muted:#CDBFCB!important;--line:rgba(255,255,255,.16)!important}}
+:root[data-theme="dark"],:root[data-theme="dark"][data-accent]{--ink:#FFF7FD!important;--muted:#CDBFCB!important;--line:rgba(255,255,255,.16)!important}
+body{font-size:15.5px!important}
+.row .t span,.stat span,.status,.eyebrow,.card h2 small{color:var(--muted)!important}
+.row .t b,.row b{font-weight:500!important}
+.card{border:1px solid var(--line)!important}
+.stat{border:1px solid var(--line)!important}
+input,select,textarea{border:1px solid var(--line)!important}
+.wdate.u-soon{--uc:#8A5400}.wdate.u-later{--uc:#2D52B8}
+.wd{color:var(--muted)}
+.tag{color:var(--ink)!important}
+/* abas do fluxo */
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:5px;background:var(--surface);border:1px solid var(--line);border-radius:999px}
+.flow button{display:flex;align-items:center;justify-content:center;gap:7px;height:44px;border:0;border-radius:999px;background:none;color:var(--ink);font:500 14.5px 'Jost',sans-serif;cursor:pointer;min-width:0}
+.flow button i{font-style:normal;font-size:12px;min-width:20px;height:20px;border-radius:99px;display:inline-grid;place-items:center;background:var(--bg);color:var(--ink);padding:0 6px}
+.flow button[aria-selected="true"]{background:var(--plum);color:#fff}
+.flow button[aria-selected="true"] i{background:var(--pink);color:var(--plum)}
+.flow .fl-wait i{background:#FBE3B8;color:#6B4200}
+.flow .fl-doing i{background:var(--pink);color:var(--plum)}
+:root[data-theme="dark"] .flow button[aria-selected="true"]{background:var(--accent);color:#21081C}
+@media (max-width:520px){.flow button{font-size:13px;gap:4px;padding:0 4px}.flow button i{min-width:18px;height:18px;padding:0 4px}}
+.latebar{display:flex;justify-content:space-between;align-items:center;width:100%;border:1px solid #E5484D;background:color-mix(in srgb,#E5484D 10%,var(--bg));color:var(--ink);border-radius:18px;padding:12px 16px;font:inherit;cursor:pointer}
+.latebar b{color:#C0262B;font-weight:500}.latebar span{font-size:13px;color:var(--muted)}
+.flowempty{text-align:center;padding:28px 20px!important}
+.dgrow{flex-wrap:wrap;gap:8px}
+.dgrow .t{flex:1 1 180px}
+.doingc .row{box-shadow:inset 5px 0 0 var(--pink)}
+.icon-btn.play{color:var(--plum)}
+:root[data-theme="dark"] .icon-btn.play{color:var(--accent)}
+.tag.dg{background:var(--pink)!important;color:var(--plum)!important}
+.swa.dg{background:#7A4FD6}.swa.wt{background:#D98A12}
+.swa{min-width:68px;padding:0 10px;font-size:12.5px}
+.weekd{padding:16px 20px}
+.weekd summary{cursor:pointer;font-weight:500;font-size:16px;list-style:none;display:flex;justify-content:space-between}
+.weekd summary::after{content:"+";color:var(--muted)}
+.weekd[open] summary::after{content:"–"}
+.weekd[open] summary{margin-bottom:10px}
+/* menu expansível */
+.navtg{opacity:.85}
+.navtg .ni svg{transition:transform .2s}
+.navtg.open .ni svg{transform:rotate(180deg)}
+.navmore{display:flex;flex-direction:column;animation:vin .18s ease both}
+.navmore[hidden]{display:none}
+.sidehd.fold span{opacity:.8}
+.sidehd span[data-act]{cursor:pointer}
+.sidehd span[data-act]::after{content:" ▾";font-size:9px}
+.sidehd.fold span[data-act]::after{content:" ▸"}
+.card .seg button[aria-pressed="true"],.card .chip[aria-pressed="true"]{background:var(--plum)!important;color:#fff!important}
+:root[data-theme="dark"] .card .seg button[aria-pressed="true"]{background:var(--accent)!important;color:#21081C!important}
+@media (max-width:520px){
+.flow{border-radius:24px;gap:2px;padding:4px}
+.flow button{flex-direction:column-reverse;height:54px;gap:2px;font-size:12px;border-radius:20px;padding:4px 2px}
+.flow button i{font-size:15px;font-weight:500;background:none!important;height:auto;min-width:0;padding:0;color:inherit}
+.flow button[aria-selected="true"] i{color:#fff}
+.card.next{flex-direction:column!important;align-items:stretch!important}
+.card.next .actions{display:flex;flex-wrap:wrap;gap:8px}
+.card.next .actions .btn{flex:1 1 30%;padding-inline:8px}
+}
 body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
 </head><body><div class="app">
   <aside class="side" aria-label="Menu principal">
@@ -1509,7 +1570,7 @@ function moreBtn(k,total,n){
   const left=total-n;
   return '<div class="more"><span class="status">Mostrando '+Math.min(n,total)+' de '+total+'</span>'+(left>0?'<button class="btn" data-act="showmore" data-k="'+k+'" data-d="10">Mostrar mais '+Math.min(10,left)+'</button>':'')+(n>10?'<button class="btn ghost" data-act="showmore" data-k="'+k+'" data-d="0">Mostrar menos</button>':'')+'</div>';
 }
-function viewHoje(){
+function viewHoje0(){
   const D=dayStats(),today=D.today,p=profile();
   const hero='<div class="hero">'+'<svg class="rad" viewBox="0 0 120 120" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1"><line x1="76.00" y1="60.00" x2="116.00" y2="60.00"/><line x1="74.78" y1="66.12" x2="111.74" y2="81.43"/><line x1="71.31" y1="71.31" x2="99.60" y2="99.60"/><line x1="66.12" y1="74.78" x2="81.43" y2="111.74"/><line x1="60.00" y1="76.00" x2="60.00" y2="116.00"/><line x1="53.88" y1="74.78" x2="38.57" y2="111.74"/><line x1="48.69" y1="71.31" x2="20.40" y2="99.60"/><line x1="45.22" y1="66.12" x2="8.26" y2="81.43"/><line x1="44.00" y1="60.00" x2="4.00" y2="60.00"/><line x1="45.22" y1="53.88" x2="8.26" y2="38.57"/><line x1="48.69" y1="48.69" x2="20.40" y2="20.40"/><line x1="53.88" y1="45.22" x2="38.57" y2="8.26"/><line x1="60.00" y1="44.00" x2="60.00" y2="4.00"/><line x1="66.12" y1="45.22" x2="81.43" y2="8.26"/><line x1="71.31" y1="48.69" x2="99.60" y2="20.40"/><line x1="74.78" y1="53.88" x2="111.74" y2="38.57"/><circle cx="60" cy="60" r="12"/></svg>'+'<div style="min-width:0"><div class="eyebrow">'+esc(fmtLong(today))+'</div><h1>'+greeting()+(p.name?',<em>'+esc(p.name)+'</em>':'')+'</h1><p class="quote">'+esc(p.intention)+'</p></div><div class="hero-side">'+(p.word?'<span class="word"><small>palavra do ano</small>'+esc(p.word)+'</span>':'')+'<span style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-act="profile">Meu espaço</button><button class="btn primary" data-act="new">'+ICON.plus+'Nova tarefa</button></span></div></div>';
   if(!allTasks().length&&S.ready)return hero+emptyStart();
@@ -2737,11 +2798,17 @@ document.addEventListener('click',e=>{
 
 /* ---------- deslizar para o lado ---------- */
 function taskRow(t,date,late,star,num,mv){
-  const h=taskRow0(t,date,late,star,num,mv);
-  return swipeWrap(h,t.id,date,t.freq==='once'&&date!==todayStr()&&!isDone(t,date));
+  let h=taskRow0(t,date,late,star,num,mv);
+  if(!isDone(t,date)&&!isWait(t,date)){
+    const at='data-id="'+t.id+'" data-date="'+date+'"';
+    const btn=isDoing(t,date)?'<span class="tag dg">fazendo</span><button type="button" class="icon-btn play" '+at+' data-act="undoing" aria-label="Pausar" title="Pausar">'+PAUSEI+'</button>':'<button type="button" class="icon-btn play" '+at+' data-act="doing" aria-label="Começar" title="Começar a fazer">'+PLAYI+'</button>';
+    h=h.replace(/<\/div>$/,btn+'</div>');
+  }
+  return swipeWrap(h,t.id,date,t.freq==='once'&&date!==todayStr()&&!isDone(t,date),!isDone(t,date)&&!isWait(t,date));
 }
-function swipeWrap(html,id,date,canToday){
-  return '<div class="swrap"><div class="swacts">'+(canToday?'<button type="button" class="swa tdy" data-act="swtoday" data-id="'+id+'" data-date="'+date+'">Hoje</button>':'')+'<button type="button" class="swa del" data-act="swdel" data-id="'+id+'" data-date="'+date+'">Excluir</button></div><div class="swfg">'+html+'</div></div>';
+function swipeWrap(html,id,date,canToday,flow){
+  const at='data-id="'+id+'" data-date="'+date+'"';
+  return '<div class="swrap"><div class="swacts">'+(flow?(isDoing(S.docs[id]||{},date)?'<button type="button" class="swa dg" data-act="undoing" '+at+'>Pausar</button>':'<button type="button" class="swa dg" data-act="doing" '+at+'>Fazendo</button>')+'<button type="button" class="swa wt" data-act="waitopen" '+at+'>Aguardar</button>':'')+(canToday?'<button type="button" class="swa tdy" data-act="swtoday" data-id="'+id+'" data-date="'+date+'">Hoje</button>':'')+'<button type="button" class="swa del" data-act="swdel" data-id="'+id+'" data-date="'+date+'">Excluir</button></div><div class="swfg">'+html+'</div></div>';
 }
 function swToday(id,date){
   const t=S.docs[id];if(!t)return;const today=todayStr();
@@ -2783,6 +2850,113 @@ function swDel(id,date){
     if(b){e.stopPropagation();e.stopImmediatePropagation();b.dataset.act==='swtoday'?swToday(b.dataset.id,b.dataset.date):swDel(b.dataset.id,b.dataset.date)}
   },true);
 })();
+/* ===== Fluxo: A fazer · Fazendo · Aguardando · Feitas + menu expansível ===== */
+const PLAYI='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5.5v13l10-6.5z"/></svg>';
+const PAUSEI='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M9 6v12M15 6v12"/></svg>';
+function isDoing(t,s){return !!(t&&t.doing&&t.doing[s])&&!isDone(t,s)}
+function doingList(){
+  const out=[];
+  tasks().forEach(t=>Object.keys(t.doing||{}).forEach(s=>{if(!isDone(t,s)&&!(t.skip&&t.skip[s])&&!isWait(t,s))out.push({t:eff(t,s),s,at:t.doing[s]})}));
+  return out.sort((a,b)=>a.at-b.at);
+}
+function startDoing(id,date){
+  const t=S.docs[id];if(!t)return;const d=date||todayStr();
+  const wt={...(t.wt||{})};delete wt[d];
+  save(id,{...t,wt,doing:{...(t.doing||{}),[d]:Date.now()}});
+  S.flow='doing';try{localStorage.setItem('sc.flow','doing')}catch(e){}
+  toast('Em andamento. Foco nessa!');
+}
+function stopDoing(id,date){
+  const t=S.docs[id];if(!t)return;const doing={...(t.doing||{})};delete doing[date||todayStr()];
+  save(id,{...t,doing});toast('Voltou para "A fazer"');
+}
+function sinceTxt(ms){
+  const m=Math.max(0,Math.round((Date.now()-ms)/60000));
+  if(m<1)return 'agora há pouco';if(m<60)return 'há '+m+' min';
+  const h=Math.floor(m/60);return h<24?'há '+h+'h'+(m%60?String(m%60).padStart(2,'0'):''):'desde '+new Date(ms).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'});
+}
+function doingCard(){
+  const l=doingList();
+  if(!l.length)return '<div class="card empty flowempty"><b>Nada em andamento</b>Toque no ▶ de uma tarefa (ou deslize a linha) para começar. Fica aqui até você concluir.</div>';
+  return '<div class="card doingc"><h2>Fazendo agora <small>'+l.length+'</small></h2><div class="list">'+l.map(x=>{
+    const a=areaOf(x.t.area);
+    return '<div class="row dgrow"><div class="t" data-act="tpage" data-id="'+x.t.id+'" data-date="'+x.s+'"><b>'+esc(x.t.title)+'</b><span><i class="dot" style="--c:'+esc(a.color)+'"></i>'+esc(a.name)+' · começou '+sinceTxt(x.at)+(x.t.dur?' · previsto '+fmtDur(x.t.dur):'')+'</span></div>'
+     +'<button class="btn" data-act="undoing" data-id="'+x.t.id+'" data-date="'+x.s+'">Pausar</button><button class="btn primary" data-act="tog" data-id="'+x.t.id+'" data-date="'+x.s+'">Concluir</button></div>'}).join('')+'</div></div>';
+}
+function flowTabs(c){
+  const f=S.flow||'todo';
+  return '<div class="flow" role="tablist" aria-label="Fluxo das tarefas">'+[['todo','A fazer',c.todo],['doing','Fazendo',c.doing],['wait','Aguardando',c.wait],['done','Feitas',c.done]].map(([k,l,n])=>'<button type="button" role="tab" data-act="flow" data-v="'+k+'" aria-selected="'+(f===k)+'" class="fl-'+k+'"><span>'+l+'</span><i>'+n+'</i></button>').join('')+'</div>';
+}
+function viewHoje(){
+  const full=viewHoje0();
+  if(!allTasks().length&&S.ready)return full;
+  const box=document.createElement('div');box.innerHTML=full;
+  const q=s=>{const e=box.querySelector(s);return e?e.outerHTML:''};
+  const D=dayStats(),today=D.today,p=profile(),due=D.due,num=orderNums(due,today);
+  if(!S.flow){try{S.flow=localStorage.getItem('sc.flow')||'todo'}catch(e){S.flow='todo'}}
+  const todoL=due.filter(t=>!isDone(t,today)&&!isDoing(t,today)),dn=due.filter(t=>isDone(t,today)),dl=doingList(),wl=waitList();
+  const f=S.flow;
+  const late=[];tasks().forEach(t=>lateDates(t,today).forEach(s=>{if(!isWait(t,s)&&!isDoing(t,s))late.push(s)}));
+  let P='';
+  if(f==='todo'){
+    if(late.length)P+='<button type="button" class="latebar" data-act="go" data-r="atrasadas"><b>'+late.length+(late.length===1?' tarefa atrasada':' tarefas atrasadas')+'</b><span>ver e resolver</span></button>';
+    const ids=focusIds(),foc=todoL.filter(t=>ids.includes(t.id)),rest=todoL.filter(t=>!ids.includes(t.id)),nxt=foc[0]||todoL[0];
+    if(nxt){const a=areaOf(nxt.area),mi=nextMicroIdx(nxt,today),hasM=nxt.micro&&nxt.micro.length&&mi>=0;
+      P+='<div class="card next"><div style="min-width:0"><div class="eyebrow">'+(hasM?'Próximo micropasso':'Próximo passo')+'</div><b class="nx">'+esc(hasM?nxt.micro[mi]:nxt.title)+'</b><div class="status"><i class="dot" style="--c:'+esc(a.color)+';display:inline-block;margin-right:6px"></i>'+(hasM?'da tarefa "'+esc(nxt.title)+'" · passo '+(mi+1)+' de '+nxt.micro.length:esc(a.name)+(nxt.dur?' · '+fmtDur(nxt.dur):'')+' · número '+num[nxt.id]+' de '+due.length)+'</div></div><div class="actions" style="margin:0"><button class="btn" id="tbtn" data-act="timer">'+timerLabel()+'</button><button class="btn" data-act="doing" data-id="'+nxt.id+'" data-date="'+today+'">Começar</button><button class="btn primary" data-act="'+(hasM?'mtog':'tog')+'" data-id="'+nxt.id+'" data-date="'+today+'"'+(hasM?' data-i="'+mi+'"':'')+'>'+(hasM?'Fiz':'Concluir')+'</button></div></div>';}
+    else P+='<div class="card empty flowempty"><b>'+(due.length?'Tudo certo por aqui':'Dia livre')+'</b>'+(due.length?'Nada pendente em "A fazer". Veja o que está em andamento ou aguardando.':'Nada agendado para hoje.')+'</div>';
+    if(foc.length)P+='<div class="card focus"><h2>Foco de hoje <small>'+foc.length+'</small></h2><div class="list">'+foc.map(t=>taskRow(t,today,false,true,num[t.id])).join('')+'</div></div>';
+    if(rest.length){
+      const vmode=p.viewMode||'area',lista=vmode==='lista',lim=rest.slice(0,S.hojeN||10);
+      P+='<div class="card"><h2>Para hoje <small>'+rest.length+(sumDur(rest)?' · '+fmtDur(sumDur(rest)):'')+'</small></h2><div class="seg" role="group" aria-label="Organização" style="margin-bottom:10px"><button data-act="vm" data-v="area" aria-pressed="'+(vmode==='area')+'">Por área</button><button data-act="vm" data-v="turno" aria-pressed="'+(vmode==='turno')+'">Por turno</button><button data-act="vm" data-v="lista" aria-pressed="'+lista+'">Lista numerada</button></div>';
+      if(lista)P+='<div class="list">'+lim.map((t,i)=>{const same=x=>x&&effShift(x)===effShift(t);return taskRow(t,today,false,true,num[t.id],{up:same(lim[i-1]),down:same(lim[i+1])})}).join('')+'</div>';
+      else if(vmode==='area')P+=areaBlocks(lim,num);
+      else P+=SHIFTS.map(([k,l])=>shiftBlock(lim.filter(t=>effShift(t)===k),l,num,lim)).join('');
+      P+=moreBtn('hoje',rest.length,S.hojeN||10)+'</div>';
+    }
+  }else if(f==='doing')P+=doingCard();
+  else if(f==='wait')P+=wl.length?waitCard():'<div class="card empty flowempty"><b>Nada aguardando retorno</b>Quando uma tarefa depender de outra pessoa, deslize a linha e toque em "Aguardar". Ela some da sua lista e volta no dia de cobrar.</div>';
+  else P+=doneCard(doneTodayList(due,today),due.length);
+  let R='';
+  const gc=gCard(todayStr());if(gc)R+=gc;
+  box.querySelectorAll('.hr>.card').forEach(c=>{const h=(c.querySelector('h2')||{}).textContent||'';if(/^(Lembretes|Oração)/.test(h))R+=c.outerHTML;else if(/^Semana/.test(h))R+='<details class="card weekd"><summary>'+h+'</summary>'+c.innerHTML.replace(/^<h2>.*?<\/h2>/,'')+'</details>'});
+  R+=sleepCard(true);
+  const hero=q('.hero'),stats=q('.stats');
+  return hero+stats+flowTabs({todo:todoL.length,doing:dl.length,wait:wl.length,done:dn.length})+'<div class="hgrid"><div class="hl">'+P+'</div><div class="hr">'+R+'</div></div>';
+}
+/* ---- ações ---- */
+document.addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('[data-act="flow"],[data-act="doing"],[data-act="undoing"],[data-act="navmore"],[data-act="areasfold"]');
+  if(!b)return;e.stopPropagation();e.stopImmediatePropagation();
+  const a=b.dataset.act;
+  if(a==='flow'){S.flow=b.dataset.v;try{localStorage.setItem('sc.flow',S.flow)}catch(_){}render()}
+  else if(a==='doing')startDoing(b.dataset.id,b.dataset.date);
+  else if(a==='undoing')stopDoing(b.dataset.id,b.dataset.date);
+  else if(a==='navmore'){S.navOpen=!NAVOPEN();try{localStorage.setItem('sc.navmore',S.navOpen?'1':'0')}catch(_){}render()}
+  else{S.areasFold=!AREASFOLD();try{localStorage.setItem('sc.areasfold',S.areasFold?'1':'0')}catch(_){}render()}
+},true);
+/* ---- menu expansível ---- */
+const NAVCORE=['hoje','dia','atrasadas','calendario'];
+function NAVOPEN(){if(S.navOpen===undefined){try{S.navOpen=localStorage.getItem('sc.navmore')==='1'}catch(e){S.navOpen=false}}return S.navOpen}
+function AREASFOLD(){if(S.areasFold===undefined){try{S.areasFold=localStorage.getItem('sc.areasfold')==='1'}catch(e){S.areasFold=false}}return S.areasFold}
+const _render0=render;
+render=function(){
+  _render0.apply(this,arguments);
+  try{
+    const nav=$('#nav');if(!nav)return;
+    const btns=[...nav.querySelectorAll(':scope>button')],core=btns.filter(b=>NAVCORE.includes(b.dataset.r)),more=btns.filter(b=>!NAVCORE.includes(b.dataset.r));
+    const open=NAVOPEN()||more.some(b=>b.getAttribute('aria-current')==='page');
+    nav.innerHTML='';core.forEach(b=>nav.appendChild(b));
+    const tg=document.createElement('button');tg.type='button';tg.className='navtg'+(open?' open':'');tg.dataset.act='navmore';tg.setAttribute('aria-expanded',open);
+    tg.innerHTML='<span class="ni"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span><span class="nl">'+(open?'Menos':'Mais')+'</span>';
+    nav.appendChild(tg);
+    const g=document.createElement('div');g.className='navmore';g.hidden=!open;more.forEach(b=>g.appendChild(b));nav.appendChild(g);
+    const hd=document.querySelector('#areaFilter')&&document.querySelector('#areaFilter').previousElementSibling;
+    if(hd&&hd.classList.contains('sidehd')){
+      const sp=hd.querySelector('span');if(sp&&!sp.dataset.act){sp.dataset.act='areasfold';sp.setAttribute('role','button');sp.tabIndex=0}
+      hd.classList.toggle('fold',AREASFOLD());$('#areaFilter').hidden=AREASFOLD();
+    }
+  }catch(e){}
+};
 const PALETTE=['#E0607E','#4C8DF0','#9B73E6','#E0A33A','#3DB27E','#26A5B5','#8A93A6'];
 let wdSel=[],editing=null;
 const opt=(v,l,sel)=>'<option value="'+esc(v)+'"'+(sel?' selected':'')+'>'+esc(l)+'</option>';
