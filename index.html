@@ -1383,8 +1383,9 @@ function toggleDone(id,s){
   const t={...S.docs[id]};const done={...(t.done||{})};
   const on=!done[s];
   const at={...(t.doneAt||{})};
-  if(on){done[s]=true;if(s>=todayStr())at[s]=Date.now();else delete at[s]}else{delete done[s];delete at[s]}
-  t.done=done;t.doneAt=at;persist(id,t);
+  const dr={...(t.doneReal||{})};
+  if(on){done[s]=true;if(s>=todayStr()){at[s]=Date.now();delete dr[s]}else{delete at[s];dr[s]=Date.now()}}else{delete done[s];delete at[s];delete dr[s]}
+  t.done=done;t.doneAt=at;t.doneReal=dr;persist(id,t);
   const g=t.goalId&&S.docs[t.goalId];
   if(g&&g.auto){const step=g.step||1;setGoalValue(t.goalId,(g.current||0)+(on?step:-step))}
   render();
@@ -2693,19 +2694,30 @@ function orderNums(due,today){
 // feitas de hoje, na ordem em que foram marcadas, com horário e tempo
 function doneTodayList(due,today){
   const num=orderNums(due,today);
-  return due.filter(t=>isDone(t,today)).sort((a,b)=>num[a.id]-num[b.id]).map(t=>{
+  const main=due.filter(t=>isDone(t,today)).map(t=>{
     const ms=t.doneAt&&t.doneAt[today],d=ms?new Date(ms):null;
     const at=d?d.getHours()*60+d.getMinutes():(t.time?toMin(t.time)+(t.dur||0):0);
-    return {t,at,known:!!ms,min:(t.spent&&t.spent[today])||t.dur||0};
+    return {t,at,ms:ms||0,known:!!ms,min:(t.spent&&t.spent[today])||t.dur||0,o:num[t.id]};
   });
+  const late=(typeof doneLateToday==='function'?doneLateToday():[]).map(x=>{const d=new Date(x.ms);
+    return {t:x.t,at:d.getHours()*60+d.getMinutes(),ms:x.ms,known:true,min:(x.t.spent&&x.t.spent[x.s])||x.t.dur||0,late:x.s,o:0}});
+  const withMs=main.filter(x=>x.ms).concat(late).sort((a,b)=>a.ms-b.ms),noMs=main.filter(x=>!x.ms).sort((a,b)=>a.o-b.o);
+  return noMs.concat(withMs);
 }
+const fmtReal=ms=>{const d=new Date(ms);return pad(d.getDate())+'/'+pad(d.getMonth()+1)+' às '+pad(d.getHours())+':'+pad(d.getMinutes())};
+function doneLateToday(){
+  const td=todayStr(),out=[];
+  tasks().forEach(t=>Object.keys(t.doneReal||{}).forEach(s=>{const ms=t.doneReal[s];if(s<td&&isDone(t,s)&&ms){const d=new Date(ms),k=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());if(k===td)out.push({t:eff(t,s),s,ms})}}));
+  return out.sort((a,b)=>a.ms-b.ms);
+}
+function lateDoneBlock(){return ''}
 function doneCard(list,total){
-  if(!list.length)return '<div class="card"><h2>Feito hoje <small>0 de '+total+'</small></h2><div class="empty"><b>Ainda nada marcado</b>Cada check vira um número na ordem em que você concluir.</div></div>';
+  if(!list.length)return '<div class="card"><h2>Feito hoje <small>0 de '+total+'</small></h2>'+(doneLateToday().length?'':'<div class="empty"><b>Ainda nada marcado</b>Cada check vira um número na ordem em que você concluir.</div>')+lateDoneBlock()+'</div>';
   const min=list.reduce((s,x)=>s+x.min,0);
   return '<div class="card"><h2>Feito hoje <small>'+list.length+' de '+total+(min?' · '+fmtDur(min):'')+'</small></h2><div class="list">'
    +list.map((x,i)=>{const t=x.t,a=areaOf(t.area);
      return '<div class="row done"><span class="num">'+(i+1)+'</span><button class="check on" style="--c:'+esc(a.color)+'" role="checkbox" aria-checked="true" aria-label="Desfazer '+esc(t.title)+'" data-act="tog" data-id="'+t.id+'" data-date="'+todayStr()+'">'+ICON.check+'</button>'
-      +'<div class="t" data-act="tpage" data-id="'+t.id+'"><b>'+esc(t.title)+'</b><span><i class="dot" style="--c:'+esc(a.color)+'"></i>'+esc(a.name)+(x.known?' · às '+fmtClock(x.at):'')+(x.min?' · '+fmtDur(x.min):'')+'</span></div></div>'}).join('')+'</div></div>';
+      +'<div class="t" data-act="tpage" data-id="'+t.id+'"><b>'+esc(t.title)+'</b><span><i class="dot" style="--c:'+esc(a.color)+'"></i>'+esc(a.name)+(x.known?' · às '+fmtClock(x.at):'')+(x.min?' · '+fmtDur(x.min):'')+(x.late?' · atrasada de '+x.late.slice(8)+'/'+x.late.slice(5,7):'')+'</span></div></div>'}).join('')+'</div>'+lateDoneBlock()+'</div>';
 }
 // ---- sono ----
 const SLCH=[[300,'5h'],[360,'6h'],[420,'7h'],[480,'8h'],[540,'9h'],[600,'10h']];
@@ -2821,7 +2833,7 @@ function histCard(){
      +'<span class="hbar" role="img" aria-label="'+d.pct+'% feitas"><i style="width:'+d.pct+'%"></i></span>'
      +'<span class="hn">'+d.dn.length+'/'+d.total+'</span></summary>'
      +'<div class="hbody"><p class="status" style="margin:0 0 8px">'+(d.min?'Tempo feito: '+esc(fmtDur(d.min))+'. ':'')+(d.rec?'Dormiu '+esc(fmtDur(d.rec.slept))+' · acordou '+esc(sleepModel(d.rec).wake||d.rec.wake)+'.':'Sono não registrado.')+'</p>'
-     +(d.dn.length?'<div class="eyebrow">Feitas, na ordem dos checks</div>'+d.dn.map((t,i)=>{const a=areaOf(t.area),ms=t.doneAt&&t.doneAt[d.s],dt=ms?new Date(ms):null;return '<div class="hrow ok"><span class="num">'+(i+1)+'</span><span><i class="dot" style="--c:'+esc(a.color)+'"></i>'+esc(t.title)+'</span><em>'+(dt?pad(dt.getHours())+':'+pad(dt.getMinutes()):'')+'</em></div>'}).join(''):'')
+     +(d.dn.length?'<div class="eyebrow">Feitas, na ordem dos checks</div>'+d.dn.map((t,i)=>{const a=areaOf(t.area),ms=t.doneAt&&t.doneAt[d.s],dt=ms?new Date(ms):null;return '<div class="hrow ok"><span class="num">'+(i+1)+'</span><span><i class="dot" style="--c:'+esc(a.color)+'"></i>'+esc(t.title)+'</span><em>'+(dt?pad(dt.getHours())+':'+pad(dt.getMinutes()):(t.doneReal&&t.doneReal[d.s]?'feita '+fmtReal(t.doneReal[d.s]):''))+'</em></div>'}).join(''):'')
      +(d.miss.length?'<div class="eyebrow" style="margin-top:8px">Não feitas (toque no círculo para marcar como feita neste dia)</div>'+d.miss.map(t=>{const a=areaOf(t.area);return '<div class="hrow"><button class="check" style="--c:'+esc(a.color)+'" role="checkbox" aria-checked="false" aria-label="Marcar como feita em '+fd(d.s)+'" title="Marcar como feita neste dia" data-act="tog" data-id="'+t.id+'" data-date="'+d.s+'">'+ICON.check+'</button><span><i class="dot" style="--c:'+esc(a.color)+'"></i>'+esc(t.title)+'</span></div>'}).join(''):'')
      +'</div></details>'}).join('')+'</div></div>';
   return h;
@@ -3078,7 +3090,7 @@ function viewHoje(){
   R+=sleepCard(true);
   {const gc=gCard(todayStr());if(gc){const b=document.createElement('div');b.innerHTML=gc;const c=b.firstElementChild,h=c.querySelector('h2');if(c.querySelector('[data-act=gconnect]')||/Quase/.test(c.textContent)){R+='<details class="card weekd"><summary>'+(h?h.textContent:'Google Agenda')+'</summary>'+c.innerHTML.replace(/^<h2>.*?<\/h2>/,'')+'</details>'}else R+=gc}}
   const hero=q('.hero'),stats=q('.stats');
-  return hero+stats+flowTabs({todo:todoL.length,doing:dl.length,wait:wl.length,done:dn.length})+'<div class="hgrid"><div class="hl">'+P+'</div><div class="hr">'+R+'</div></div>';
+  return hero+stats+flowTabs({todo:todoL.length,doing:dl.length,wait:wl.length,done:dn.length+doneLateToday().length})+'<div class="hgrid"><div class="hl">'+P+'</div><div class="hr">'+R+'</div></div>';
 }
 /* ---- ações ---- */
 document.addEventListener('click',e=>{
