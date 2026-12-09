@@ -1159,6 +1159,68 @@ input,select,textarea{border:1px solid var(--line)!important}
 .card.next .actions{display:flex;flex-wrap:wrap;gap:8px}
 .card.next .actions .btn{flex:1 1 30%;padding-inline:8px}
 }
+
+/* ===== v36 estudo, temas e palavras no original ===== */
+.stc .field{margin-bottom:12px}
+.stlex{margin:4px 0 14px}
+.lexl{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.lex{display:flex;gap:14px;align-items:center;background:var(--bg);border-radius:20px;padding:14px 16px}
+.lx-o{flex:none;min-width:64px;text-align:center;font:400 30px/1.1 'Frank Ruhl Libre','SBL Hebrew','Ezra SIL','Gentium Plus','Times New Roman',serif;color:var(--plum)}
+.lx-o.he{font-size:34px}
+:root[data-theme="dark"] .lex .lx-o{color:var(--accent)}
+.lx-m{min-width:0}
+.lx-t{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.lx-t b{font-weight:500;font-size:16px}
+.tag.lg{background:var(--accent-soft)!important}
+.lx-s{font-size:14px;margin-top:2px}
+.lx-m p{margin:4px 0 0;font-size:13px;color:var(--muted);line-height:1.4}
+.lx-m small{display:block;margin-top:6px;font-size:12px;color:var(--muted)}
+.lexnote{margin-top:10px!important;font-size:12px!important}
+.btn.sm{min-height:34px;padding:0 14px;font-size:13px;margin:8px 8px 0 0;display:inline-flex;align-items:center}
+.rellist{display:grid;gap:8px}
+.rel{display:flex;flex-direction:column;gap:4px;text-align:left;width:100%;border:0;background:var(--bg);color:var(--ink);border-radius:18px;padding:12px 14px;cursor:pointer;font:inherit}
+.rel .rh{display:flex;justify-content:space-between;gap:8px}
+.rel .rh b{font-weight:500}.rel .rh i{font-style:normal;font-size:12px;color:var(--muted)}
+.rel .rt{font-size:14px;line-height:1.4;color:var(--ink)}
+.rel .rw{display:flex;flex-wrap:wrap;gap:6px}
+.rel .rw em{font-style:normal;font-size:11.5px;background:var(--accent-soft);color:var(--plum);border-radius:99px;padding:2px 9px}
+:root[data-theme="dark"] .rel .rw em{color:var(--ink)}
+.rel.big{background:rgba(255,255,255,.1)}
+.remc{background:var(--plum)!important;color:#fff!important}
+.remc *{color:inherit}
+.remc .eyebrow{color:rgba(255,255,255,.7)!important}
+.remc .rel{background:rgba(255,255,255,.1);color:#fff}
+.remc .rel .rt,.remc .rel .rh b{color:#fff}
+.remc .rel .rh i,.remc .status{color:rgba(255,255,255,.7)!important}
+.remc .btn.ghost{color:#fff!important;border:1px solid rgba(255,255,255,.4)!important;background:none!important}
+.remc .rel .rw em{background:rgba(255,255,255,.18);color:#fff}
+.connc{background:var(--accent-soft)!important}
+.connc .rel{background:var(--bg)}
+.thgrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+.thc{display:flex;flex-direction:column;gap:2px;text-align:left;border:0;background:var(--bg);color:var(--ink);border-radius:22px;padding:14px 16px;cursor:pointer;font:inherit}
+.thc .thi{font-size:20px;color:var(--plum);margin-bottom:6px}
+:root[data-theme="dark"] .thc .thi{color:var(--accent)}
+.thc b{font-weight:500;font-size:15px}.thc small{font-size:12px;color:var(--muted)}
+.thhead{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.chip.add{border:1px dashed var(--line)!important;background:none!important;color:var(--muted)}
+.verse{font-style:italic;color:var(--muted);margin:6px 0}
+.thtags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+@media (max-width:520px){.lexl{grid-template-columns:1fr}.lex{padding:12px}}
+@media (max-width:520px){.thgrid{grid-template-columns:1fr 1fr}.thc{padding:12px 14px}}
+
+/* ===== v37 sono em partes ===== */
+.slmode{margin:12px 0 4px}
+.sparts{display:grid;gap:10px;margin:12px 0}
+.spart{display:grid;grid-template-columns:auto 1fr 1fr auto;gap:10px;align-items:end;background:var(--bg);border-radius:18px;padding:12px 14px}
+.spart .spn{font-size:13px;color:var(--muted);align-self:center;min-width:48px}
+.spart .field{margin:0}
+.sltotal{font-size:15px;padding:2px 4px}
+@media (max-width:520px){.spart{grid-template-columns:1fr 1fr auto}.spart .spn{grid-column:1/-1}}
+/* v38 sono: primeira acordada + voltei a dormir */
+.spart.nap{background:color-mix(in srgb,var(--accent) 7%,transparent);border-radius:12px;padding:8px}
+.spart .ck{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:300;align-self:end;padding-bottom:8px}
+.day24 i.sl.nap{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--plum) 45%,transparent) 0 4px,color-mix(in srgb,var(--plum) 25%,transparent) 4px 8px)}
+.day24 i.sl.nap.plan{outline:1px dashed var(--plum);outline-offset:-1px}
 body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
 </head><body><div class="app">
   <aside class="side" aria-label="Menu principal">
@@ -1249,11 +1311,13 @@ function prevOcc(t,from,max){
   return null;
 }
 function lateDates(t,today){
-  if(t.freq==='daily')return [];
-  const back=t.freq==='once'?365:30;
+  if(t.freq==='daily'&&!t.keepLate)return [];
+  const once=t.freq==='once';
+  const back=once?365:(t.keepLate?21:30);
   const out=[];
   for(let i=1;i<=back;i++){const s=addDays(today,-i);if(occursOn(t,s)&&!(t.done&&t.done[s]))out.push(s)}
-  return t.freq==='once'?out:out.slice(0,1);
+  if(once)return out;
+  return t.keepLate?out.slice(0,7):out.slice(0,1);
 }
 function recurText(t){
   const n=Math.max(1,t.interval||1);
@@ -1296,7 +1360,7 @@ function toggleDone(id,s){
   const t={...S.docs[id]};const done={...(t.done||{})};
   const on=!done[s];
   const at={...(t.doneAt||{})};
-  if(on){done[s]=true;at[s]=Date.now()}else{delete done[s];delete at[s]}
+  if(on){done[s]=true;if(s>=todayStr())at[s]=Date.now();else delete at[s]}else{delete done[s];delete at[s]}
   t.done=done;t.doneAt=at;persist(id,t);
   const g=t.goalId&&S.docs[t.goalId];
   if(g&&g.auto){const step=g.step||1;setGoalValue(t.goalId,(g.current||0)+(on?step:-step))}
@@ -1531,13 +1595,17 @@ function streak(){
 function dayStats(){
   const today=todayStr(),p=profile(),now=new Date(),nowM=now.getHours()*60+now.getMinutes();
   const rec=S.docs['day_'+today]||{};
-  let wake=toMin(rec.wake||p.wake),sleep=toMin(rec.sleepAt||p.sleep);
+  const sm=sleepModel(rec);
+  let wake=toMin(sm.wake||p.wake),sleep=toMin(rec.sleepAt||p.sleep);
   if(rec.sleepAt&&sleep<=wake)sleep=1439;
   if(sleep<=wake){wake=7*60;sleep=23*60}
   const due=dueOn(today),undone=due.filter(t=>!isDone(t,today));
-  const left=Math.max(0,sleep-Math.max(nowM,wake));
+  const st=Math.max(nowM,wake);
+  const naps=sm.naps.filter(x=>x.a&&x.b).map(x=>{const s=toMin(x.a);return {s,e:Math.min(1440,s+slMin(x.a,x.b)),plan:!!x.plan}});
+  let napPlan=0;naps.filter(x=>x.plan).forEach(x=>{const o=Math.min(x.e,sleep)-Math.max(x.s,st);if(o>0)napPlan+=o});
+  const left=Math.max(0,sleep-st-napPlan);
   const need=sumDur(undone);
-  return {today,nowM,wake,sleep,due,undone,left,need,slack:left-need,pctDay:Math.round(nowM/14.4)};
+  return {today,nowM,wake,sleep,due,undone,left,need,slack:left-need,pctDay:Math.round(nowM/14.4),naps,napPlan};
 }
 function shiftBlock(list,label,num,rest){
   if(!list.length)return '';
@@ -1622,6 +1690,7 @@ function viewDia(){
   const pc=m=>(m/14.4).toFixed(2)+'%';
   let bar='<div class="day24" role="img" aria-label="Linha do tempo das 24 horas. Agora são '+clock+'. '+D.pctDay+'% do dia já passou.">'
    +'<i class="sl" style="left:0;width:'+pc(D.wake)+'"></i><i class="sl" style="left:'+pc(D.sleep)+';width:'+pc(1440-D.sleep)+'"></i>'
+   +D.naps.map(x=>'<i class="sl nap'+(x.plan?' plan':'')+'" title="'+(x.plan?'Sono planejado':'Sono')+' '+esc(fmtClock(x.s))+'–'+esc(fmtClock(x.e))+'" style="left:'+pc(x.s)+';width:'+pc(x.e-x.s)+'"></i>').join('')
    +'<i class="el" style="width:'+pc(D.nowM)+'"></i>';
   const dnT=doneTodayList(D.due,today);
   D.due.filter(t=>t.time&&!(isDone(t,today)&&t.doneAt&&t.doneAt[today])).forEach(t=>{const a=areaOf(t.area),st=toMin(t.time),w=Math.max(t.dur||15,15);
@@ -1635,6 +1704,7 @@ function viewDia(){
   let cur=Math.max(D.nowM,D.wake),seq='';
   D.undone.forEach((t,i)=>{
     if(t.time&&toMin(t.time)>cur)cur=toMin(t.time);
+    D.naps.filter(x=>x.plan).forEach(x=>{if(cur>=x.s&&cur<x.e)cur=x.e});
     cur+=t.dur||0;
     const a=areaOf(t.area),over=cur>D.sleep;
     seq+='<div class="row"><span class="num">'+(dnT.length+i+1)+'</span><button class="check" style="--c:'+esc(a.color)+'" role="checkbox" aria-checked="false" aria-label="Concluir '+esc(t.title)+'" data-act="tog" data-id="'+t.id+'" data-date="'+today+'">'+ICON.check+'</button><div class="t"><b>'+esc(t.title)+'</b><span><i class="dot" style="--c:'+esc(a.color)+'"></i>'+esc(a.name)+(t.dur?' · '+fmtDur(t.dur):' · sem duração')+'</span></div>'+(t.dur?'<span class="tag'+(over?' late':'')+'">'+(over?'passa da hora de dormir':'termina ~'+fmtClock(cur))+'</span>':'')+'</div>';
@@ -1648,7 +1718,7 @@ function viewDia(){
   h+=sleepCard(false);
   h+='<div class="stats"><div class="stat"><b>'+D.pctDay+'%</b><span>das 24h já passou</span></div><div class="stat"><b>'+(fmtDur(D.left)||'0 min')+'</b><span>acordada até '+esc(fmtClock(D.sleep))+'</span></div><div class="stat"><b>'+(fmtDur(D.need)||'0 min')+'</b><span>de tarefas pendentes</span></div><div class="stat"><b style="color:'+(D.slack>=0?'var(--ok)':'var(--danger)')+'">'+(D.slack>=0?'+':'−')+(fmtDur(Math.abs(D.slack))||'0 min')+'</b><span>'+(D.slack>=0?'de folga':'além do que cabe')+'</span></div></div>';
   h+='<div class="card plum"><h2>As 24 horas <small>acordada das '+esc(fmtClock(D.wake))+' às '+esc(fmtClock(D.sleep))+'</small></h2>'+bar
-   +'<p class="status" style="margin:12px 0 0">Você tem '+(fmtDur(D.left)||'0 min')+' acordada hoje. As pendências pedem '+(fmtDur(D.need)||'0 min')+', então '+slackTxt+'.'+(noDur?' '+noDur+(noDur===1?' tarefa está sem duração':' tarefas estão sem duração')+'; coloque o tempo para a conta ficar mais certa.':'')+'</p></div>';
+   +'<p class="status" style="margin:12px 0 0">Você tem '+(fmtDur(D.left)||'0 min')+' acordada hoje.'+(D.napPlan?' (já descontei '+fmtDur(D.napPlan)+' de sono planejado)':'')+' As pendências pedem '+(fmtDur(D.need)||'0 min')+', então '+slackTxt+'.'+(noDur?' '+noDur+(noDur===1?' tarefa está sem duração':' tarefas estão sem duração')+'; coloque o tempo para a conta ficar mais certa.':'')+'</p></div>';
   h+=gCard(today);
   h+=doneCard(dnT,D.due.length);
   h+='<div class="card"><h2>O que cabe no resto do dia <small>estimativa em sequência</small></h2><div class="list">'+(seq||'<div class="empty"><b>Nada pendente</b>Aproveite o tempo livre.</div>')+'</div></div>';
@@ -1855,6 +1925,7 @@ function viewLeitura(tabs){
    +D.week.map(([s,n])=>'<div class="wc"><span class="wn">'+(n||'')+'</span><i class="'+(n>=bb.goal?'hit':'')+'" style="height:'+Math.max(4,n/mx*100)+'%"></i><span class="wl">'+pd(s).toLocaleDateString('pt-BR',{weekday:'narrow'})+'</span></div>').join('')+'</div></div>'
    +'<div class="card"><h2>Antigo e Novo Testamento</h2><div class="list"><div class="row"><div class="t"><b>Antigo Testamento</b><div class="bar" style="margin-top:6px"><i style="width:'+(D.at/AT_CH*100)+'%"></i></div></div><span class="tag">'+fx(D.at/AT_CH*100)+'%</span></div><div class="row"><div class="t"><b>Novo Testamento</b><div class="bar" style="margin-top:6px"><i style="width:'+(D.nt/NT_CH*100)+'%"></i></div></div><span class="tag">'+fx(D.nt/NT_CH*100)+'%</span></div></div></div></div>';
   const nt=S.bt==='NT',list=nt?BOOKS.map((_,i)=>i).slice(NT_FROM):BOOKS.map((_,i)=>i).slice(0,NT_FROM);
+  h+=(typeof readConn==='function'?readConn(nx):'');
   h+='<div class="seg bseg" role="group" aria-label="Testamento"><button type="button" data-act="btest" data-v="AT" aria-pressed="'+!nt+'">Antigo Testamento</button><button type="button" data-act="btest" data-v="NT" aria-pressed="'+nt+'">Novo Testamento</button></div>';
   if(S.bk>=0&&list.includes(S.bk)){
     const i=S.bk,[name,n]=BOOKS[i],r=D.per[i];let g='';
@@ -1882,15 +1953,15 @@ function lastReadRef(){
 }
 const agoTxt=n=>n<=0?'hoje':n===1?'ontem':n<30?'há '+n+' dias':n<60?'há 1 mês':n<365?'há '+Math.floor(n/30)+' meses':n<730?'há 1 ano':'há '+Math.floor(n/365)+' anos';
 function viewBiblia(){
-  const tabs='<div class="seg" role="group" aria-label="Estudo da Bíblia"><button data-act="bsub" data-v="leitura" aria-pressed="'+(S.bsub==='leitura')+'">Leitura</button><button data-act="bsub" data-v="diario" aria-pressed="'+(S.bsub==='diario')+'">Diário</button></div>';
-  return S.bsub==='diario'?viewDiario(tabs):viewLeitura(tabs);
+  const tabs='<div class="seg" role="group" aria-label="Estudo da Bíblia"><button data-act="bsub" data-v="leitura" aria-pressed="'+(S.bsub==='leitura')+'">Leitura</button><button data-act="bsub" data-v="estudo" aria-pressed="'+(S.bsub==='estudo')+'">Estudo</button><button data-act="bsub" data-v="diario" aria-pressed="'+(S.bsub==='diario')+'">Diário</button></div>';
+  return S.bsub==='diario'?viewDiario(tabs):S.bsub==='estudo'?viewEstudo(tabs):viewLeitura(tabs);
 }
 function entryHtml(n){
   const pr=n.type==='oracao';
   return '<div class="entry"><div class="eh"><span class="tag imp">'+esc(jLabel(n.type))+'</span><span class="status">'+pd(n.d).toLocaleDateString('pt-BR',{day:'numeric',month:'short',year:'numeric'}).replace(/\./g,'')+'</span>'
    +(pr?(n.answered?'<span class="tag ok">respondida'+(n.answeredAt?' em '+fmtShort(n.answeredAt):'')+'</span>':'<button class="btn" style="min-height:34px;padding:0 14px;font-size:12.5px" data-act="jans" data-id="'+n.id+'">Marcar como respondida</button>'):'')
    +(pr&&(n.prayed||[]).length?'<span class="status">orei '+n.prayed.length+(n.prayed.length===1?' vez':' vezes')+'</span>':'')+'<span style="margin-left:auto"><button class="icon-btn" aria-label="Editar registro" data-act="jedit" data-id="'+n.id+'">'+ICON.edit+'</button></span></div>'
-   +(n.ref?'<div class="ref">'+esc(n.ref)+'</div>':'')+'<p>'+esc(n.note)+'</p>'
+   +(n.ref?'<div class="ref">'+esc(n.ref)+'</div>':'')+(n.verse?'<p class="verse">“'+esc(n.verse)+'”</p>':'')+'<p>'+esc(n.note)+'</p>'+((n.themes||[]).length&&typeof themeName==='function'?'<div class="thtags">'+(n.themes||[]).map(t=>'<span class="tag">'+esc(themeName(t))+'</span>').join('')+'</div>':'')
    +(n.answer?'<p class="ans"><b>Como Deus respondeu:</b> '+esc(n.answer)+'</p>':'')+'</div>';
 }
 function viewDiario(tabs){
@@ -2615,6 +2686,12 @@ function doneCard(list,total){
 }
 // ---- sono ----
 const SLCH=[[300,'5h'],[360,'6h'],[420,'7h'],[480,'8h'],[540,'9h'],[600,'10h']];
+function sleepModel(rec){
+  rec=rec||{};
+  if(rec.night)return {night:rec.night,naps:rec.naps||[],wake:rec.night.b};
+  if(rec.parts&&rec.parts.length)return {night:rec.parts[0],naps:rec.parts.slice(1),wake:rec.parts[0].b};
+  return {night:null,naps:[],wake:rec.wake};
+}
 function sleepAvg(){
   const t=todayStr(),v=[];for(let k=0;k<7;k++){const r=S.docs['day_'+addDays(t,-k)];if(r&&r.slept>0)v.push(r.slept)}
   return v.length>=2?Math.round(v.reduce((a,b)=>a+b,0)/v.length):0;
@@ -2624,27 +2701,75 @@ function sleepCard(compact){
   if(rec&&!S.slEdit){
     if(compact)return '';
     const av=sleepAvg();
-    return '<div class="card sleepsum"><div><div class="eyebrow">Sua noite</div><b>Dormiu '+esc(fmtDur(rec.slept)||'—')+'</b><span class="status"> · acordou às '+esc(rec.wake)+' · dorme hoje às '+esc(rec.sleepAt)+(av?' · média de 7 dias: '+esc(fmtDur(av)):'')+'</span></div><button class="btn ghost" data-act="sleepedit">Editar</button></div>';
+    const sm=sleepModel(rec),dn=sm.naps.filter(x=>!x.plan),pl=sm.naps.filter(x=>x.plan);
+    const txt=sm.night?'Dormiu '+esc(sm.night.a)+'–'+esc(sm.night.b)+(dn.length?' + '+dn.map(x=>esc(x.a)+'–'+esc(x.b)).join(' + '):''):'';
+    return '<div class="card sleepsum"><div><div class="eyebrow">Sua noite</div><b>Dormiu '+esc(fmtDur(rec.slept)||'—')+'</b><span class="status"> · acordou às '+esc(sm.wake)+(txt&&dn.length?' ('+txt+')':'')+(pl.length?' · volta a dormir '+pl.map(x=>esc(x.a)+'–'+esc(x.b)).join(' e ')+' (planejado)':'')+' · dorme hoje às '+esc(rec.sleepAt)+(av?' · média de 7 dias: '+esc(fmtDur(av)):'')+'</span></div><div class="actions" style="margin:0"><button class="btn ghost" data-act="slnap">+ Voltei a dormir</button><button class="btn ghost" data-act="sleepedit">Editar</button></div></div>';
   }
   const n=new Date(),nm=n.getHours()*60+n.getMinutes();
   const wk=rec?rec.wake:(nm<12*60?fmtClock(nm):p.wake),bd=rec?rec.sleepAt:p.sleep,hs=rec&&rec.slept?+(rec.slept/60).toFixed(2):'';
-  return '<div class="card sleepcard"><h2>Como foi a sua noite?</h2><p class="status" style="margin:0">Seus horários mudam, então me conte: assim o Meu dia calcula o tempo que você realmente tem hoje.</p>'
+  const smd=sleepModel(rec);
+  const inParts=S.slParts===undefined?!!(rec&&smd.naps.length):S.slParts;
+  if(inParts&&!S.slList){
+    if(rec&&smd.night)S.slList=[{...smd.night},...smd.naps.map(x=>({...x}))];
+    else S.slList=[{a:p.sleep||'21:40',b:nm<12*60?fmtClock(nm):'03:00'},{a:'04:30',b:'06:00',plan:true}];
+  }
+  const head2='<div class="card sleepcard"><h2>Como foi a sua noite?</h2><p class="status" style="margin:0">Seus horários mudam, então me conte: assim o Meu dia calcula o tempo que você realmente tem hoje.</p>'
+   +'<div class="seg slmode" role="group" aria-label="Como você dormiu"><button type="button" data-act="slparts" data-v="0" aria-pressed="'+!inParts+'">Dormi direto</button><button type="button" data-act="slparts" data-v="1" aria-pressed="'+inParts+'">Acordei no meio</button></div>';
+  const tail='<div class="actions" style="justify-content:flex-start"><button class="btn primary" data-act="sleepsave">Salvar</button>'+(rec?'<button class="btn ghost" data-act="sleepcancel">Cancelar</button>':'')+'</div></div>';
+  if(inParts){
+    return head2+'<p class="status" style="margin:10px 0 0">O seu dia começa quando você acorda pela <b>primeira vez</b>. Os cochilos e a volta a dormir entram depois e são descontados do tempo acordada.</p><div class="sparts" id="sl-parts">'+S.slList.map((x,i)=>'<div class="spart'+(i?' nap':'')+'"><span class="spn">'+(i?'Voltei a dormir':'Sono da noite')+'</span><div class="field"><label for="sp-a'+i+'">Dormi às</label><input id="sp-a'+i+'" class="sp-a" type="time" value="'+esc(x.a)+'"></div><div class="field"><label for="sp-b'+i+'">'+(i?'Até às':'Acordei às')+'</label><input id="sp-b'+i+'" class="sp-b" type="time" value="'+esc(x.b)+'"></div>'+(i?'<label class="ck"><input type="checkbox" class="sp-p"'+(x.plan?' checked':'')+'> Ainda vou dormir</label><button type="button" class="icon-btn" data-act="slprm" data-i="'+i+'" aria-label="Remover">×</button>':'')+'</div>').join('')
+     +'<button type="button" class="btn ghost sm" data-act="sladd">+ Mais um sono</button><div class="sltotal" id="sl-total"></div></div>'
+     +'<div class="three"><div class="field"><label for="sl-b">Vou dormir hoje às</label><input id="sl-b" type="time" value="'+esc(bd)+'"></div></div>'+tail;
+  }
+  return head2
    +'<div class="chips" role="group" aria-label="Quanto você dormiu">'+SLCH.map(([m,l])=>'<button type="button" class="chip" data-act="slchip" data-m="'+m+'" aria-pressed="'+(hs&&Math.round(hs*60)===m)+'">'+l+'</button>').join('')+'</div>'
    +'<div class="three"><div class="field"><label for="sl-h">Dormi (horas)</label><input id="sl-h" type="number" min="0.5" max="16" step="0.25" inputmode="decimal" value="'+hs+'" placeholder="Ex.: 7,5"></div>'
    +'<div class="field"><label for="sl-w">Acordei às</label><input id="sl-w" type="time" value="'+esc(wk)+'"></div>'
-   +'<div class="field"><label for="sl-b">Vou dormir hoje às</label><input id="sl-b" type="time" value="'+esc(bd)+'"></div></div>'
-   +'<div class="actions" style="justify-content:flex-start"><button class="btn primary" data-act="sleepsave">Salvar</button>'+(rec?'<button class="btn ghost" data-act="sleepcancel">Cancelar</button>':'')+'</div></div>';
+   +'<div class="field"><label for="sl-b">Vou dormir hoje às</label><input id="sl-b" type="time" value="'+esc(bd)+'"></div></div>'+tail;
 }
 function sleepChip(m){const i=$('#sl-h');if(i)i.value=(m/60).toString();document.querySelectorAll('.sleepcard .chip').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.m===+m)))}
+const slMin=(a,b)=>{const [h1,m1]=a.split(':').map(Number),[h2,m2]=b.split(':').map(Number);let x=(h2*60+m2)-(h1*60+m1);if(x<=0)x+=1440;return x};
+function slReadParts(){return [...document.querySelectorAll('#sl-parts .spart')].map((r,i)=>{const o={a:r.querySelector('.sp-a').value,b:r.querySelector('.sp-b').value};if(i&&r.querySelector('.sp-p')&&r.querySelector('.sp-p').checked)o.plan=true;return o})}
+function slTotal(){
+  const el=$('#sl-total');if(!el)return;
+  const ps=slReadParts().filter(x=>x.a&&x.b&&!x.plan),m=ps.reduce((n,x)=>n+slMin(x.a,x.b),0);
+  const pl=slReadParts().filter(x=>x.a&&x.b&&x.plan).reduce((n,x)=>n+slMin(x.a,x.b),0);
+  el.innerHTML=m?'Já dormiu: <b>'+esc(fmtDur(m))+'</b>'+(pl?' · planejado: <b>'+esc(fmtDur(pl))+'</b>':'')+(m>960?' <span class="status">(confira os horários)</span>':''):'';
+}
 function sleepSave(){
-  const h=parseFloat(String($('#sl-h').value).replace(',','.')),w=$('#sl-w').value,b=$('#sl-b').value;
-  if(!(h>0)){$('#sl-h').focus();toast('Diga quantas horas você dormiu');return}
+  const t=todayStr(),b=$('#sl-b').value;
+  const inParts=!!$('#sl-parts');
+  if(inParts){
+    const ps=slReadParts();
+    if(ps.some(x=>!x.a||!x.b)){toast('Preencha os horários de cada parte');return}
+    const tot=ps.filter(x=>!x.plan).reduce((n,x)=>n+slMin(x.a,x.b),0);
+    if(!(tot>0)||tot>960){toast('Confira os horários: o total ficou fora do normal');return}
+    if(!b){toast('Preencha a hora em que vai dormir hoje');return}
+    S.slEdit=false;S.slParts=undefined;S.slList=null;
+    persist('day_'+t,{kind:'day',date:t,slept:tot,wake:ps[0].b,sleepAt:b,night:ps[0],naps:ps.slice(1)});
+    render();toast('Sono registrado. Seu dia começa às '+ps[0].b+' e o resto foi descontado.');return;
+  }
+  const hh=parseFloat(String($('#sl-h').value).replace(',','.')),w=$('#sl-w').value;
+  if(!(hh>0)){$('#sl-h').focus();toast('Diga quantas horas você dormiu');return}
   if(!w||!b){toast('Preencha os horários');return}
-  const t=todayStr();
-  S.slEdit=false;
-  persist('day_'+t,{kind:'day',date:t,slept:Math.round(Math.min(h,16)*60),wake:w,sleepAt:b});
+  S.slEdit=false;S.slParts=undefined;S.slList=null;
+  persist('day_'+t,{kind:'day',date:t,slept:Math.round(Math.min(hh,16)*60),wake:w,sleepAt:b});
   render();toast('Noite registrada. Seu dia foi recalculado.');
 }
+document.addEventListener('click',e=>{
+  const x=e.target.closest&&e.target.closest('[data-act="slnap"],[data-act="slparts"],[data-act="sladd"],[data-act="slprm"],[data-act="sleepcancel"]');
+  if(!x)return;const a=x.dataset.act;
+  if(a==='sleepcancel'){S.slParts=undefined;S.slList=null;return}
+  e.stopPropagation();e.stopImmediatePropagation();
+  if(a==='slparts'){const on=x.dataset.v==='1';if(on===!!document.querySelector('#sl-parts'))return;
+    const wv=($('#sl-w')||{}).value;S.slParts=on;if(on){S.slList=null;}else S.slList=null;render()}
+  else if(a==='slnap'){const m=sleepModel(S.docs['day_'+todayStr()]);const l=[{...(m.night||{a:'21:40',b:m.wake||'03:00'})},...m.naps.map(x=>({...x}))];const n=new Date(),s=n.getHours()*60+n.getMinutes()+30,f=v=>pad(Math.floor(v/60)%24)+':'+pad(v%60);l.push({a:f(s),b:f(s+90),plan:true});S.slEdit=true;S.slParts=true;S.slList=l;render()}
+  else if(a==='sladd'){const l=slReadParts();const n=new Date(),s=n.getHours()*60+n.getMinutes()+30,f=v=>pad(Math.floor(v/60)%24)+':'+pad(v%60);l.push({a:f(s),b:f(s+90),plan:true});S.slList=l;render()}
+  else if(a==='slprm'){const l=slReadParts();l.splice(+x.dataset.i,1);S.slList=l;render()}
+},true);
+document.addEventListener('input',e=>{if(e.target&&e.target.closest&&e.target.closest('#sl-parts'))slTotal()});
+const _render2=render;
+render=function(){_render2.apply(this,arguments);slTotal()};
 
 /* ===== Histórico dos dias (Meu dia) ===== */
 const WDN=['dom','seg','ter','qua','qui','sex','sáb'];
@@ -2671,9 +2796,9 @@ function histCard(){
     return '<details class="hday"><summary><span class="hd">'+(d.s===today?'Hoje':fd(d.s))+'</span>'
      +'<span class="hbar" role="img" aria-label="'+d.pct+'% feitas"><i style="width:'+d.pct+'%"></i></span>'
      +'<span class="hn">'+d.dn.length+'/'+d.total+'</span></summary>'
-     +'<div class="hbody"><p class="status" style="margin:0 0 8px">'+(d.min?'Tempo feito: '+esc(fmtDur(d.min))+'. ':'')+(d.rec?'Dormiu '+esc(fmtDur(d.rec.slept))+' · acordou '+esc(d.rec.wake)+'.':'Sono não registrado.')+'</p>'
+     +'<div class="hbody"><p class="status" style="margin:0 0 8px">'+(d.min?'Tempo feito: '+esc(fmtDur(d.min))+'. ':'')+(d.rec?'Dormiu '+esc(fmtDur(d.rec.slept))+' · acordou '+esc(sleepModel(d.rec).wake||d.rec.wake)+'.':'Sono não registrado.')+'</p>'
      +(d.dn.length?'<div class="eyebrow">Feitas, na ordem dos checks</div>'+d.dn.map((t,i)=>{const a=areaOf(t.area),ms=t.doneAt&&t.doneAt[d.s],dt=ms?new Date(ms):null;return '<div class="hrow ok"><span class="num">'+(i+1)+'</span><span><i class="dot" style="--c:'+esc(a.color)+'"></i>'+esc(t.title)+'</span><em>'+(dt?pad(dt.getHours())+':'+pad(dt.getMinutes()):'')+'</em></div>'}).join(''):'')
-     +(d.miss.length?'<div class="eyebrow" style="margin-top:8px">Não feitas</div>'+d.miss.map(t=>{const a=areaOf(t.area);return '<div class="hrow"><span class="num">·</span><span><i class="dot" style="--c:'+esc(a.color)+'"></i>'+esc(t.title)+'</span></div>'}).join(''):'')
+     +(d.miss.length?'<div class="eyebrow" style="margin-top:8px">Não feitas (toque no círculo para marcar como feita neste dia)</div>'+d.miss.map(t=>{const a=areaOf(t.area);return '<div class="hrow"><button class="check" style="--c:'+esc(a.color)+'" role="checkbox" aria-checked="false" aria-label="Marcar como feita em '+fd(d.s)+'" title="Marcar como feita neste dia" data-act="tog" data-id="'+t.id+'" data-date="'+d.s+'">'+ICON.check+'</button><span><i class="dot" style="--c:'+esc(a.color)+'"></i>'+esc(t.title)+'</span></div>'}).join(''):'')
      +'</div></details>'}).join('')+'</div></div>';
   return h;
 }
@@ -2919,6 +3044,7 @@ function viewHoje(){
   let R='';
   const gc=gCard(todayStr());if(gc)R+=gc;
   box.querySelectorAll('.hr>.card').forEach(c=>{const h=(c.querySelector('h2')||{}).textContent||'';if(/^(Lembretes|Oração)/.test(h))R+=c.outerHTML;else if(/^Semana/.test(h))R+='<details class="card weekd"><summary>'+h+'</summary>'+c.innerHTML.replace(/^<h2>.*?<\/h2>/,'')+'</details>'});
+  R+=(typeof studyRemindCard==='function'?studyRemindCard():'');
   R+=sleepCard(true);
   const hero=q('.hero'),stats=q('.stats');
   return hero+stats+flowTabs({todo:todoL.length,doing:dl.length,wait:wl.length,done:dn.length})+'<div class="hgrid"><div class="hl">'+P+'</div><div class="hr">'+R+'</div></div>';
@@ -2957,6 +3083,336 @@ render=function(){
     }
   }catch(e){}
 };
+/* ===== Dicionário embutido de palavras-chave (hebraico e grego) e temas ===== */
+// [id, idioma, original, translit, Strong, sentido, nota, palavras-chave (pt, sem acento; "="exata, "~"frase), temas]
+const LEX=[
+['hesed','H','חֶסֶד','hésed','H2617','amor leal, bondade, misericórdia da aliança','Amor que continua firme mesmo quando o outro falha. É a marca do caráter de Deus (Êx 34:6).',['=misericordia','misericordi','benigni','bondade','amor','leal','fidelid','=fiel'],['carater']],
+['emet','H','אֱמֶת','emét','H571','verdade, firmeza, fidelidade','O que é firme e confiável. Vem da mesma raiz de "amém".',['verdad','fidelid','=fiel','=firme'],['carater']],
+['rachum','H','רַחוּם','rachúm','H7349','compassivo','Ligada a "rechem" (ventre): compaixão visceral, como a de uma mãe.',['compaix','compassiv','misericordios'],['carater']],
+['chen','H','חֵן','chen','H2580','graça, favor','Favor imerecido de quem pode dar. Noé achou graça aos olhos do Senhor (Gn 6:8).',['graca','favor','agrad'],['carater','salvacao']],
+['qadosh','H','קָדוֹשׁ','qadósh','H6918','santo, separado','A ideia central é "à parte", exclusivo de Deus. Descreve Deus e quem pertence a Ele.',['santo','santa','santid','santific'],['carater','identidade']],
+['tsedaqah','H','צְדָקָה','tsedaqá','H6666','justiça, retidão','Viver certo nas relações, incluindo cuidar do necessitado.',['justica','justo','justos','retid'],['carater']],
+['kavod','H','כָּבוֹד','kavód','H3519','glória, peso','Vem de "pesado": o peso, o valor e a presença de Deus.',['gloria','glorios'],['carater']],
+['shalom','H','שָׁלוֹם','shalóm','H7965','paz, inteireza, bem-estar','Plenitude: tudo no lugar certo com Deus e com as pessoas.',['=paz'],['carater']],
+['yhwh','H','יְהוָה','YHWH (Adonai)','H3068','o SENHOR, nome de aliança','O nome revelado a Moisés (Êx 3:14-15). As Bíblias costumam traduzir por SENHOR em maiúsculas.',['=senhor','=eterno','jeova'],['carater']],
+['shaddai','H','שַׁדַּי','Shaddái','H7706','Todo-poderoso','Nome usado com os patriarcas (Gn 17:1). O sentido exato é debatido.',['poderoso'],['carater']],
+['bara','H','בָּרָא','bará','H1254','criar','Verbo usado na Bíblia só com Deus como sujeito (Gn 1:1).',['=criou','=criar','criacao','=cria'],['carater']],
+['raah','H','רָעָה','raá','H7462','pastorear','Cuidar, guiar e alimentar. "O Senhor é o meu pastor" (Sl 23:1).',['pastor'],['carater']],
+['davar','H','דָּבָר','davár','H1697','palavra, coisa, acontecimento','A palavra de Deus faz acontecer o que diz (Gn 1; Is 55:11).',['=palavra','=palavras'],['carater']],
+['nacham','H','נָחַם','nacham','H5162','consolar, arrepender-se','Sentir profundamente e mudar de direção. O consolo de Deus (Is 40:1).',['consol'],['carater']],
+['zakar','H','זָכַר','zakár','H2142','lembrar','Lembrar é agir: quando Deus "se lembra", Ele intervém (Gn 8:1).',['lembr','memori','recorda'],['carater']],
+['immanuel','H','עִמָּנוּאֵל','Imanuel','H6005','Deus conosco','Is 7:14, citado em Mt 1:23.',['emanuel','imanuel','conosco'],['carater']],
+['tselem','H','צֶלֶם','tsélem','H6754','imagem','O ser humano é imagem de Deus e o representa na terra (Gn 1:27).',['imagem'],['identidade']],
+['demut','H','דְּמוּת','demút','H1823','semelhança','Acompanha "tselem" em Gn 1:26.',['semelhan'],['identidade']],
+['shem','H','שֵׁם','shem','H8034','nome, reputação','Nome é caráter e identidade. Ser chamado pelo nome (Is 43:1).',['=nome','=nomes','chamou','chamad'],['identidade']],
+['nephesh','H','נֶפֶשׁ','néfesh','H5315','alma, vida, ser','A pessoa inteira como ser vivo, com seus desejos. Mais do que "alma" no sentido moderno.',['=alma','=almas'],['identidade']],
+['lev','H','לֵב','lev','H3820','coração','Centro da pessoa: mente, vontade e emoções.',['coracao','coraco'],['identidade']],
+['yada','H','יָדַע','yadá','H3045','conhecer','Conhecer por experiência e intimidade (Gn 4:1; Sl 139).',['conhec'],['identidade']],
+['barak','H','בָּרַךְ','baráq','H1288','abençoar','Conceder favor e vida. Também ligada a "ajoelhar".',['abenco','bencao','bendit'],['identidade']],
+['ruach','H','רוּחַ','rúach','H7307','espírito, vento, fôlego','Uma só palavra para vento, fôlego e Espírito: Deus que dá vida.',['espirit','folego','=vento'],[]],
+['salach','H','סָלַח','salách','H5545','perdoar','No Antigo Testamento, só Deus é o sujeito deste verbo: o perdão vem dEle.',['perdo','perdao','perdoa'],['perdao']],
+['nasa','H','נָשָׂא','nasá','H5375','levantar, carregar, perdoar','"Levar embora" a culpa: Deus carrega e remove o peso (Sl 32:1).',['perdo','carreg','levant'],['perdao']],
+['kaphar','H','כָּפַר','kafár','H3722','cobrir, fazer expiação','Base do Yom Kippur: o pecado é coberto e removido por sacrifício.',['expia','propici','cobrir'],['perdao','salvacao']],
+['chata','H','חָטָא','chatá','H2398','errar o alvo, pecar','Imagem do arqueiro que erra o alvo.',['pecad','pecar','pecou'],['perdao']],
+['avon','H','עָוֹן','avón','H5771','iniquidade, culpa','Algo torto: o desvio e o peso da culpa que sobra dele.',['iniquid','culpa'],['perdao']],
+['pesha','H','פֶּשַׁע','péscha','H6588','transgressão, rebeldia','Rebelião deliberada contra a autoridade: o pecado como revolta.',['transgre','rebeld'],['perdao']],
+['shuv','H','שׁוּב','shuv','H7725','voltar, retornar','Base do arrependimento no AT: voltar-se de novo para Deus.',['arrepend','convert','=voltai','=voltar'],['perdao']],
+['yeshuah','H','יְשׁוּעָה','yeshuá','H3444','salvação, livramento','Libertação de um aperto. Raiz do nome Yeshua (Jesus).',['salvac','salvar','salvo','salva','livram'],['salvacao']],
+['padah','H','פָּדָה','padá','H6299','resgatar, redimir','Libertar pagando um preço (Êx 13:13; Sl 130:7-8).',['resgat','redim','redenc','remid','remir'],['salvacao']],
+['gaal','H','גָּאַל','gaál','H1350','resgatar como parente-redentor','O "goel" é o parente que paga para restaurar a família (Rute; Jó 19:25).',['resgat','redent','redim'],['salvacao']],
+['mashiach','H','מָשִׁיחַ','mashíach','H4899','ungido','Quem é separado com óleo para uma missão: Messias, Cristo.',['messias','ungid'],['volta','salvacao']],
+['yomyhwh','H','יוֹם יְהוָה','yom Adonai','H3117+H3068','o Dia do Senhor','Dia da intervenção final de Deus, de juízo e salvação (Jl 2; Sf 1).',['~dia do senhor'],['volta']],
+['ahav','H','אָהַב','ahav','H157','amar','Amor com escolha e compromisso (Dt 6:5).',['=amar','amor','amad','=amai','=amou'],['amor']],
+['berit','H','בְּרִית','berít','H1285','aliança, pacto','Compromisso solene que Deus faz com o seu povo.',['alianc','pacto'],['alianca']],
+['aman','H','אָמַן','amán','H539','firmar, crer, confiar','Estar firme. Dela vêm "emuná" (fidelidade) e "amém".',['=crer','=creu','firmeza'],['fe']],
+['batach','H','בָּטַח','batách','H982','confiar, sentir-se seguro','Descansar o peso em alguém.',['confia','confiar'],['fe']],
+['yare','H','יָרֵא','yaré','H3372','temer, reverenciar','Temor reverente que leva à obediência, não pavor.',['temor','temer','temei','reveren'],['fe']],
+['shama','H','שָׁמַע','shamá','H8085','ouvir, obedecer','Ouvir de verdade já inclui obedecer ("Shemá, Israel", Dt 6:4).',['=ouvi','=ouve','ouvir','obedec','obedie'],['obediencia']],
+['torah','H','תּוֹרָה','torá','H8451','instrução, lei','A instrução do Pai para viver, mais do que regras.',['=lei','=leis','instru'],['obediencia']],
+['chokmah','H','חָכְמָה','chokmá','H2451','sabedoria','Habilidade de viver bem diante de Deus (Provérbios).',['sabedor','sabio','sabia'],['sabedoria']],
+['agape','G','ἀγάπη','agápe','G26','amor (ágape)','Amor que se dá pelo bem do outro, sem depender de merecimento (Jo 3:16; 1Co 13).',['amor','amar','amad','=amai','=ama'],['carater','amor']],
+['phileo','G','φιλέω','philéo','G5368','ter afeição, amar como amigo','Amor de amizade. Em Jo 21, Jesus e Pedro alternam entre agapao e phileo.',['amigo','amiga'],['amor']],
+['charis','G','χάρις','cháris','G5485','graça, favor imerecido','Dom gratuito, base da salvação (Ef 2:8).',['graca'],['salvacao','carater']],
+['eleos','G','ἔλεος','éleos','G1656','misericórdia','Compaixão que age em favor de quem sofre. Na versão grega do AT, traduz "hesed".',['misericordi'],['carater']],
+['splagchnizomai','G','σπλαγχνίζομαι','splanchnízomai','G4697','compadecer-se do fundo das entranhas','Verbo usado de Jesus diante das multidões e dos doentes (Mt 9:36).',['compaix','compadec'],['carater']],
+['makrothumia','G','μακροθυμία','makrothymía','G3115','longanimidade, paciência','"Pavio longo": Deus demora a se irar (2Pe 3:9).',['longanim','pacien'],['carater']],
+['chrestotes','G','χρηστότης','chrestótes','G5544','bondade, benignidade','Bondade gentil e útil. A bondade de Deus leva ao arrependimento (Rm 2:4).',['bondade','benign'],['carater']],
+['aletheia','G','ἀλήθεια','alétheia','G225','verdade','"Sem véu": o que é real e se mostra como é (Jo 14:6).',['verdad'],['carater']],
+['eirene','G','εἰρήνη','eiréne','G1515','paz','Equivalente grego de "shalom". Paz com Deus (Rm 5:1).',['=paz'],['carater']],
+['doxa','G','δόξα','dóxa','G1391','glória, esplendor','Equivalente de "kavod" (Jo 1:14).',['gloria'],['carater']],
+['hagios','G','ἅγιος','hágios','G40','santo, separado','Equivalente de "qadosh". Também designa o povo de Deus, os "santos".',['santo','santa','santid'],['carater','identidade']],
+['kyrios','G','κύριος','kýrios','G2962','Senhor','Título de Deus no AT grego e confissão de fé: "Jesus é Senhor" (Rm 10:9).',['=senhor'],['carater']],
+['logos','G','λόγος','lógos','G3056','palavra, mensagem','Em Jo 1:1, o Verbo: Cristo como expressão do pensamento de Deus.',['=verbo','=palavra','=palavras'],['carater']],
+['pistis','G','πίστις','pístis','G4102','fé, confiança, fidelidade','Confiar e permanecer fiel. Também usada com o sentido de "fidelidade".',['=fe','=fiel','fidelid'],['fe']],
+['pisteuo','G','πιστεύω','pisteúo','G4100','crer, confiar','Depositar confiança em alguém (Jo 3:16).',['=crer','=cre','=creu','=crido','=creem','=crede','acredit'],['fe']],
+['elpis','G','ἐλπίς','elpís','G1680','esperança','Expectativa confiante, ancorada em Deus, e não desejo incerto.',['esperan'],['volta','fe']],
+['hupomone','G','ὑπομονή','hypomoné','G5281','perseverança, firmeza sob pressão','Ficar debaixo do peso sem desistir (Rm 5:3-4; Tg 1:3).',['perseve','constan'],['fe']],
+['phobos','G','φόβος','phóbos','G5401','temor, medo','Pode ser medo ou reverência, conforme o contexto.',['temor','temer','medo'],['fe']],
+['dikaiosyne','G','δικαιοσύνη','dikaiosýne','G1343','justiça, retidão','Estar em reto relacionamento com Deus (Rm 1:17).',['justica','justo','justos'],['salvacao','carater']],
+['dikaioo','G','δικαιόω','dikaióo','G1344','declarar justo, justificar','Termo de tribunal: Deus declara justo quem confia em Cristo (Rm 3:24).',['justific'],['salvacao']],
+['aphiemi','G','ἀφίημι','aphíemi','G863','perdoar, soltar, deixar ir','Soltar uma dívida: "perdoa as nossas dívidas" (Mt 6:12).',['perdo','perdao','perdoa','soltar'],['perdao']],
+['aphesis','G','ἄφεσις','áphesis','G859','perdão, remissão','Dispensa de dívida ou de prisão (Ef 1:7).',['remiss','perdao'],['perdao']],
+['charizomai','G','χαρίζομαι','charízomai','G5483','perdoar graciosamente','Perdoar como quem dá um presente (Ef 4:32; Cl 3:13).',['perdo','perdoa'],['perdao']],
+['hamartia','G','ἁμαρτία','hamartía','G266','pecado, errar o alvo','Mesma imagem do arqueiro que erra o alvo.',['pecad','pecar','pecou'],['perdao']],
+['metanoia','G','μετάνοια','metánoia','G3341','mudança de mente, arrependimento','Mudar a mente e o rumo, e não apenas sentir culpa.',['arrepend','convert'],['perdao']],
+['sozo','G','σῴζω','sózo','G4982','salvar, curar, livrar','Salvar do perigo, da doença e da condenação. O mesmo verbo é usado para "curar".',['salvar','salvo','salva','salvac','livrar'],['salvacao']],
+['soteria','G','σωτηρία','sotería','G4991','salvação','O resultado completo de ser salvo: libertação, saúde, segurança.',['salvac'],['salvacao']],
+['soter','G','σωτήρ','sotér','G4990','Salvador','Título de Deus e de Jesus (Lc 2:11).',['salvador'],['salvacao']],
+['lutroo','G','λυτρόω','lytróo','G3084','resgatar mediante pagamento','Libertar um escravo pagando o resgate (1Pe 1:18).',['resgat','redim','redenc'],['salvacao']],
+['apolutrosis','G','ἀπολύτρωσις','apolýtrosis','G629','redenção, libertação por resgate','Ef 1:7; Rm 3:24.',['redenc','redim'],['salvacao']],
+['hilasmos','G','ἱλασμός','hilasmós','G2434','propiciação, expiação','Sacrifício que remove a culpa e aplaca a ira (1Jo 2:2; 4:10).',['propici','expia'],['salvacao','perdao']],
+['katallasso','G','καταλλάσσω','katallásso','G2644','reconciliar','Trocar inimizade por paz (2Co 5:18-19).',['reconcil'],['salvacao']],
+['euangelion','G','εὐαγγέλιον','euangélion','G2098','boa notícia, evangelho','Anúncio de vitória e de um novo rei.',['evangel','~boas novas'],['salvacao']],
+['zoe','G','ζωή','zoé','G2222','vida (a vida de Deus)','Vida em plenitude, vida eterna (Jo 10:10).',['~vida eterna','=vida'],['salvacao']],
+['aionios','G','αἰώνιος','aiónios','G166','eterno','Qualidade da era de Deus, e não só duração (Jo 3:16).',['eterno','eterna'],['salvacao']],
+['christos','G','χριστός','christós','G5547','Cristo, o Ungido','Equivalente grego de "mashiach".',['=cristo'],['volta','salvacao']],
+['parousia','G','παρουσία','parousía','G3952','vinda, presença','Usada para a vinda gloriosa de Cristo (Mt 24:3; 1Ts 4:15).',['=vinda','~volta de jesus','~volta de cristo','~segunda vinda'],['volta']],
+['epiphaneia','G','ἐπιφάνεια','epipháneia','G2015','manifestação, aparecimento','Aparecimento glorioso (2Ts 2:8; Tt 2:13).',['manifesta','aparec'],['volta']],
+['apokalupsis','G','ἀποκάλυψις','apokálypsis','G602','revelação, tirar o véu','1Pe 1:7,13; Ap 1:1.',['revela'],['volta']],
+['gregoreo','G','γρηγορέω','gregoréo','G1127','vigiar, estar desperto','"Vigiai" (Mt 24:42).',['vigia','vigil','desperto'],['volta']],
+['basileia','G','βασιλεία','basileía','G932','reino, governo','O governo do Rei: reino de Deus ou dos céus.',['=reino','=reinos'],['volta']],
+['anastasis','G','ἀνάστασις','anástasis','G386','ressurreição','Levantar-se dentre os mortos; esperança futura (1Co 15).',['ressurre','ressusc'],['volta','salvacao']],
+['pneuma','G','πνεῦμα','pnêuma','G4151','espírito, vento, fôlego','Mesmo duplo sentido do hebraico "ruach".',['espirit'],[]],
+['psyche','G','ψυχή','psyché','G5590','alma, vida','A vida da pessoa toda, equivalente a "nephesh".',['=alma','=almas'],['identidade']],
+['kardia','G','καρδία','kardía','G2588','coração','Centro do pensar, querer e sentir (Mt 5:8).',['coracao','coraco'],['identidade']],
+['huiothesia','G','υἱοθεσία','huiothesía','G5206','adoção como filhos','Posição de filho com direito à herança (Rm 8:15; Gl 4:5; Ef 1:5).',['adoc','herdei'],['identidade']],
+['teknon','G','τέκνον','téknon','G5043','filho (por nascimento)','"O poder de serem feitos filhos de Deus" (Jo 1:12).',['filhos','filho','filha'],['identidade']],
+['kainektisis','G','καινὴ κτίσις','kainé ktísis','G2537+G2937','nova criação, nova criatura','2Co 5:17: o novo, de qualidade diferente.',['criatura','~nova criacao'],['identidade']],
+['meno','G','μένω','méno','G3306','permanecer, habitar','"Permanecei em mim" (Jo 15).',['permane'],['identidade']],
+['doulos','G','δοῦλος','doûlos','G1401','servo, escravo','Paulo se apresenta como "doulos" de Cristo.',['=servo','=servos','escravo'],['identidade']],
+['ekklesia','G','ἐκκλησία','ekklesía','G1577','igreja, assembleia','"Chamados para fora": o povo reunido de Deus.',['igreja'],['identidade']],
+['parakletos','G','παράκλητος','paráklētos','G3875','consolador, advogado, auxiliador','Quem é chamado para ficar ao lado (Jo 14:16; 1Jo 2:1).',['consolador','advogado'],['identidade']],
+['hupakoe','G','ὑπακοή','hypakoé','G5218','obediência','Ouvir "por baixo": escuta que se submete (Rm 1:5).',['obedi'],['obediencia']]
+].map(a=>({id:a[0],lang:a[1],orig:a[2],tr:a[3],st:a[4],mean:a[5],note:a[6],kw:a[7],themes:a[8]}));
+const THEMES0=[
+ {id:'carater',name:'Caráter de Deus',ic:'✦',desc:'Quem Deus é: sua bondade, fidelidade, santidade e compaixão.',kw:['misericordi','fidelid','=fiel','bondade','santo','justo','justica','amor','pacien','compaix','graca','verdad','poderos','soberan']},
+ {id:'identidade',name:'Identidade em Cristo',ic:'❋',desc:'Quem eu sou diante de Deus: filha, amada, nova criação.',kw:['filho','filha','imagem','criad','escolhid','adoc','herdei','amad','criatura','~quem eu sou']},
+ {id:'perdao',name:'Perdão',ic:'❀',desc:'O perdão de Deus por mim e o perdão que ofereço.',kw:['perdo','perdao','remiss','pecad','iniquid','transgre','expia','arrepend','culpa']},
+ {id:'salvacao',name:'Salvação',ic:'✧',desc:'O que Cristo fez: resgate, justificação e vida nova.',kw:['salva','redenc','redim','resgat','livram','justific','reconcil','=cruz','sacrific','~vida eterna']},
+ {id:'volta',name:'Volta de Jesus',ic:'☼',desc:'A esperança da vinda do Rei e como vivo à espera dele.',kw:['~volta de jesus','~volta de cristo','=vinda','~segunda vinda','vigia','~dia do senhor','=reino','ressurre','arrebat','trombeta','noivo','~fim dos tempos']},
+ {id:'amor',name:'Amor',ic:'♡',desc:'O amor de Deus por mim e o amor que ele me chama a viver.',kw:['amor','=amar','amad','=amai','=amou']},
+ {id:'fe',name:'Fé e confiança',ic:'◌',desc:'Confiar, esperar e perseverar mesmo sem ver.',kw:['=fe','confia','=crer','=creu','esperan','perseve']},
+ {id:'alianca',name:'Aliança e promessa',ic:'∞',desc:'As promessas de Deus e a fidelidade dele ao que prometeu.',kw:['alianc','promess','pacto','juramento']}
+];
+// abreviações e apelidos dos livros (índice = posição em BOOKS)
+const BABBR=[['gn','gen'],['ex','exo'],['lv','lev'],['nm','num'],['dt','deut'],['js','jos'],['jz','juiz'],['rt'],['1sm','1sam'],['2sm','2sam'],['1rs','1reis'],['2rs','2reis'],['1cr','1cron'],['2cr','2cron'],['ed','esd'],['ne','nee'],['et','est'],['job'],['sl','sal','salmo'],['pv','prov'],['ec','ecl'],['ct','cant','canticos'],['is','isa'],['jr','jer'],['lm','lam'],['ez','eze'],['dn','dan'],['os','ose'],['jl'],['am'],['ob','oba'],['jn'],['mq','miq'],['na','nau'],['hc','hab'],['sf','sof'],['ag'],['zc','zac'],['ml','mal'],['mt','mat'],['mc','mar'],['lc','luc'],['jo','joao'],['at'],['rm','rom'],['1co','1cor'],['2co','2cor'],['gl','gal'],['ef','efe'],['fp','fil'],['cl','col'],['1ts','1tes'],['2ts','2tes'],['1tm','1tim'],['2tm','2tim'],['tt'],['fm','filem'],['hb','heb'],['tg','tia'],['1pe','1ped'],['2pe','2ped'],['1jo','1joao'],['2jo','2joao'],['3jo','3joao'],['jd','jud'],['ap','apo']];
+const BHUB=['genesis','exodus','leviticus','numbers','deuteronomy','joshua','judges','ruth','1_samuel','2_samuel','1_kings','2_kings','1_chronicles','2_chronicles','ezra','nehemiah','esther','job','psalms','proverbs','ecclesiastes','songs','isaiah','jeremiah','lamentations','ezekiel','daniel','hosea','joel','amos','obadiah','jonah','micah','nahum','habakkuk','zephaniah','haggai','zechariah','malachi','matthew','mark','luke','john','acts','romans','1_corinthians','2_corinthians','galatians','ephesians','philippians','colossians','1_thessalonians','2_thessalonians','1_timothy','2_timothy','titus','philemon','hebrews','james','1_peter','2_peter','1_john','2_john','3_john','jude','revelation'];
+/* ===== Estudo: temas, conexões e palavras no original ===== */
+S.stref=null;S.stverse='';S.stnote='';S.stth=[];S.stopen=null;S.stlast=null;S.stboth=false;
+const STOPW=new Set('que com uma para por dos das nos nas aos como mais mas foi ser era sao tem ter seu sua seus suas ele ela eles elas isso esse essa este esta estao porque quando onde pelo pela entre sobre ate sem muito muita tudo todo toda todos todas ainda tambem apenas assim vez cada outro outra deus senhor quem pois seja meu minha nosso nossa voce vamos ficou fazer feito disse diz mim ti nos vos lhe lhes dele dela deles delas aqui ali lá tinha tenho estou esta estava haver havia sido sendo ser'.split(' '));
+const toks=s=>norm(s).split(/[^a-z0-9]+/).filter(Boolean);
+function kwHit(k,t,j){return k[0]==='='?t.includes(k.slice(1)):k[0]==='~'?j.includes(k.slice(1)):t.some(x=>x.startsWith(k))}
+function userStem(w){w=norm(w).replace(/[^a-z0-9 ]/g,'').trim();return w.length>=6?w.slice(0,w.length-2):w}
+function themes(){
+  const cust=byKind('btheme').map(c=>({id:c.id,name:c.name,ic:'✿',desc:c.desc||'Tema seu.',kw:(c.kw||[]).map(userStem).filter(Boolean),custom:true}));
+  return THEMES0.concat(cust);
+}
+const themeById=id=>themes().find(t=>t.id===id);
+const themeName=id=>(themeById(id)||{name:''}).name;
+function themeHits(text){
+  const t=toks(text),j=' '+t.join(' ')+' ';
+  return themes().map(th=>({th,n:th.kw.filter(k=>kwHit(k,t,j)).length})).filter(x=>x.n>0);
+}
+function inferThemes(text){return themeHits(text).filter(x=>x.n>=2).map(x=>x.th.id)}
+function lexHits(text){
+  const t=toks(text),j=' '+t.join(' ')+' ';
+  const out=[];
+  LEX.forEach(e=>{
+    const m=e.kw.filter(k=>kwHit(k,t,j));
+    if(!m.length)return;
+    const words=[...new Set(m.map(k=>{if(k[0]==='~')return k.slice(1);const kk=k[0]==='='?k.slice(1):k;return t.find(x=>k[0]==='='?x===kk:x.startsWith(kk))||kk}))];
+    out.push({e,words,n:m.length});
+  });
+  return out.sort((a,b)=>b.n-a.n);
+}
+/* referência bíblica */
+function parseRef(s){
+  s=(s||'').trim();if(!s)return null;
+  const m=s.match(/^([1-3]?\s*[A-Za-zÀ-ÿ]+)\.?\s*(\d+)?(?:\s*[:.,]\s*(\d+)(?:\s*[-–]\s*(\d+))?)?/);
+  if(!m)return null;
+  const raw=m[1].replace(/\s+/g,''),n=norm(raw);let b=-1;
+  if(raw.toLowerCase()==='jó')b=17;
+  else{
+    b=BABBR.findIndex(a=>a.includes(n));
+    if(b<0)b=BOOKS.findIndex(x=>norm(x[0]).replace(/\s+/g,'')===n);
+    if(b<0&&n.length>=3)b=BOOKS.findIndex(x=>norm(x[0]).replace(/\s+/g,'').startsWith(n));
+  }
+  if(b<0)return null;
+  return {b,c:m[2]?+m[2]:null,v:m[3]?+m[3]:null,v2:m[4]?+m[4]:null};
+}
+function interlinearUrl(r){return r&&r.c&&r.v?'https://biblehub.com/interlinear/'+BHUB[r.b]+'/'+r.c+'-'+r.v+'.htm':''}
+/* corpus de registros */
+function corpus(){
+  return entries().filter(n=>n.type!=='oracao'&&(n.note||'').trim()).map(n=>{
+    const text=(n.note||'')+' '+(n.verse||''),r=parseRef(n.ref);
+    const ex=n.themes||[],inf=inferThemes(text).filter(x=>!ex.includes(x));
+    return {id:n.id,ref:n.ref||'',text,note:n.note||'',d:n.d,type:n.type,ex,inf,b:r?r.b:null,c:r?r.c:null,lex:new Set(lexHits(text).slice(0,12).map(x=>x.e.id)),stems:new Set(toks(text).filter(w=>w.length>=5&&!STOPW.has(w)).map(w=>w.slice(0,5)))};
+  });
+}
+function related(target,limit){
+  const C=corpus().filter(x=>x.id!==target.id);if(!C.length)return [];
+  const N=C.length+1,df={};
+  C.forEach(x=>x.stems.forEach(s=>df[s]=(df[s]||0)+1));
+  const ts=new Set(toks(target.text).filter(w=>w.length>=5&&!STOPW.has(w)).map(w=>w.slice(0,5)));
+  const tl=new Set(lexHits(target.text).slice(0,12).map(x=>x.e.id));
+  const tth=new Set(target.themes||[]);
+  const res=C.map(x=>{
+    let sc=0;const why=[];
+    const shEx=x.ex.filter(t=>tth.has(t)),shIn=x.inf.filter(t=>tth.has(t));
+    shEx.forEach(t=>{sc+=4;why.push('tema '+themeName(t))});
+    shIn.forEach(t=>{sc+=2;why.push('tema provável '+themeName(t))});
+    let ws=0;const sw=[];x.stems.forEach(s=>{if(ts.has(s)){ws+=Math.log(1+N/(df[s]||1));sw.push(s)}});
+    if(ws>0){sc+=Math.min(6,ws);why.push('palavras em comum')}
+    const sl=[...x.lex].filter(i=>tl.has(i));
+    if(sl.length){sc+=Math.min(4,sl.length*1.5);const e=LEX.find(l=>l.id===sl[0]);why.push('mesma palavra no original: '+e.tr)}
+    if(target.b!=null&&x.b===target.b){sc+=1.5;why.push('mesmo livro');if(target.c&&x.c===target.c){sc+=1;why.push('mesmo capítulo')}}
+    return {x,sc,why:[...new Set(why)].slice(0,3)};
+  }).filter(r=>r.sc>=3.5).sort((a,b)=>b.sc-a.sc||b.x.d.localeCompare(a.x.d));
+  return res.slice(0,limit||5);
+}
+/* lembrete do dia */
+function remindPick(){
+  const t=todayStr(),c=corpus().filter(x=>x.d<=addDays(t,-5)&&x.note.length>=20);
+  if(!c.length)return null;let h=0;for(const ch of t)h=(h*31+ch.charCodeAt(0))>>>0;
+  return c[h%c.length];
+}
+const snipTxt=(s,n)=>{s=(s||'').replace(/\s+/g,' ').trim();return s.length>n?s.slice(0,n)+'…':s};
+function relHtml(list,empty){
+  if(!list.length)return empty?'<p class="status">'+empty+'</p>':'';
+  return '<div class="rellist">'+list.map(({x,why})=>'<button type="button" class="rel" data-act="jedit" data-id="'+x.id+'"><span class="rh"><b>'+esc(x.ref||'Sem passagem')+'</b><i>'+esc(agoTxt(dayDiff(x.d,todayStr())))+'</i></span><span class="rt">'+esc(snipTxt(x.note,130))+'</span><span class="rw">'+why.map(w=>'<em>'+esc(w)+'</em>').join('')+'</span></button>').join('')+'</div>';
+}
+function lexCard(h,showWords){
+  const e=h.e,he=e.lang==='H';
+  return '<div class="lex"><div class="lx-o'+(he?' he':'')+'" lang="'+(he?'he':'el')+'"'+(he?' dir="rtl"':'')+'>'+e.orig+'</div><div class="lx-m"><div class="lx-t"><b>'+esc(e.tr)+'</b><span class="tag">'+e.st+'</span><span class="tag lg">'+(he?'hebraico':'grego')+'</span></div><div class="lx-s">'+esc(e.mean)+'</div><p>'+esc(e.note)+'</p>'+(showWords&&h.words&&h.words.length?'<small>Ligada a: '+h.words.map(w=>'“'+esc(w)+'”').join(', ')+'</small>':'')+'</div></div>';
+}
+function lexBlock(text,ref){
+  const r=parseRef(ref);let hits=lexHits(text);
+  if(!hits.length)return '<p class="status">Escreva ou cole o versículo (ou as palavras que chamaram sua atenção) e eu mostro as palavras do original ligadas a elas.</p>';
+  const at=r?r.b<NT_FROM:null;
+  let main=hits,other=[];
+  if(at!==null){main=hits.filter(h=>h.e.lang===(at?'H':'G'));other=hits.filter(h=>h.e.lang!==(at?'H':'G'))}
+  if(S.stboth){main=hits;other=[]}
+  let h='<div class="lexl">'+main.slice(0,8).map(x=>lexCard(x,true)).join('')+'</div>';
+  if(!main.length)h='<p class="status">Nenhuma palavra do dicionário bate com esse texto na língua do livro.</p>';
+  if(other.length)h+='<button type="button" class="btn ghost sm" data-act="stboth">Ver também o '+(at?'grego':'hebraico')+' ('+other.length+')</button>';
+  else if(S.stboth&&at!==null)h+='<button type="button" class="btn ghost sm" data-act="stboth">Só o '+(at?'hebraico':'grego')+'</button>';
+  h+='<p class="status lexnote">Palavras do dicionário embutido (números de Strong), ligadas ao que você escreveu em português. Para a palavra exata de cada versículo, use o interlinear.</p>';
+  return h;
+}
+function stCombined(){
+  const ref=(($('#st-ref')||{}).value)??S.stref??'',verse=(($('#st-verse')||{}).value)??S.stverse,note=(($('#st-note')||{}).value)??S.stnote;
+  return {ref,verse,note,text:verse+' '+note};
+}
+let stT=null;
+function stLive(){
+  clearTimeout(stT);stT=setTimeout(()=>{
+    const lx=$('#st-lex'),rl=$('#st-rel');if(!lx||!rl)return;
+    const c=stCombined();const r=parseRef(c.ref),url=interlinearUrl(r);
+    lx.innerHTML=lexBlock(c.text,c.ref)+(url?'<a class="btn ghost sm" href="'+url+'" target="_blank" rel="noopener">Abrir interlinear de '+esc(BOOKS[r.b][0]+' '+r.c+':'+r.v)+'</a>':'');
+    const th=[...new Set([...S.stth])];
+    const list=related({id:'',text:c.text,themes:th.concat(inferThemes(c.text)),b:r?r.b:null,c:r?r.c:null},4);
+    rl.innerHTML=c.text.trim().length>8?relHtml(list,'Ainda não encontrei registros parecidos. Conforme você estudar, as ligações aparecem aqui.'):'';
+  },120);
+}
+function viewEstudo(tabs){
+  const all=corpus();
+  let h=head('Estudo','Conecte o que você lê, entenda o que Deus mostra',' ')+tabs;
+  if(S.stopen)return h+viewTema(S.stopen);
+  const nx=typeof nextChapter==='function'?nextChapter():null;
+  const refVal=S.stref===null?(lastReadRef()||(nx?BOOKS[nx.b][0]+' '+nx.c:'')):S.stref;
+  h+='<div class="card stc"><h2>Estou lendo agora</h2>'
+   +'<div class="field"><label for="st-ref">Passagem</label><input id="st-ref" maxlength="60" value="'+esc(refVal)+'" placeholder="Ex.: João 3:16 ou Salmos 103"></div>'
+   +'<div class="field"><label for="st-verse">Versículo ou palavras que chamaram a atenção</label><textarea id="st-verse" rows="2" maxlength="600" placeholder="Cole o versículo aqui para eu achar as palavras no original e ligações com o que você já estudou">'+esc(S.stverse)+'</textarea></div>'
+   +'<div id="st-lex" class="stlex"></div>'
+   +'<div class="field"><label for="st-note">O que isso mostra sobre Deus, sobre você ou sobre o que já aprendeu?</label><textarea id="st-note" rows="4" maxlength="2000" placeholder="Escreva com suas palavras">'+esc(S.stnote)+'</textarea></div>'
+   +'<div class="field"><label>Temas</label><div class="chips" role="group" aria-label="Temas do estudo">'+themes().map(t=>'<button type="button" class="chip" data-act="stth" data-v="'+t.id+'" aria-pressed="'+S.stth.includes(t.id)+'">'+esc(t.name)+'</button>').join('')+'<button type="button" class="chip add" data-act="stnew">+ tema</button></div></div>'
+   +'<div id="st-rel" class="strel"></div>'
+   +'<div class="actions" style="justify-content:flex-start"><button class="btn primary" data-act="stsave">Guardar estudo</button></div></div>';
+  if(S.stlast&&S.docs[S.stlast]){
+    const n=S.docs[S.stlast],r=parseRef(n.ref);
+    const list=related({id:n.id,text:(n.note||'')+' '+(n.verse||''),themes:(n.themes||[]).concat(inferThemes((n.note||'')+' '+(n.verse||''))),b:r?r.b:null,c:r?r.c:null},5);
+    h+='<div class="card connc"><h2>Isto se liga a…</h2><p class="status">O que você acabou de guardar tem relação com:</p>'+relHtml(list,'Ainda não há registros parecidos. Este vai ser o primeiro da fila.')+'</div>';
+  }
+  const rp=remindPick();
+  if(rp){
+    const list=related({id:rp.id,text:rp.text,themes:rp.ex.concat(rp.inf),b:rp.b,c:rp.c},2);
+    h+='<div class="card remc"><div class="eyebrow">Para relembrar</div><button type="button" class="rel big" data-act="jedit" data-id="'+rp.id+'"><span class="rh"><b>'+esc(rp.ref||'Registro')+'</b><i>'+esc(agoTxt(dayDiff(rp.d,todayStr())))+'</i></span><span class="rt">'+esc(snipTxt(rp.note,220))+'</span></button>'+(list.length?'<p class="status" style="margin:10px 0 4px">Combina com:</p>'+relHtml(list):'')+'</div>';
+  }
+  h+='<div class="card"><h2>Temas <small>toque para ver tudo que se liga a ele</small></h2><div class="thgrid">'+themes().map(t=>{
+    const n=all.filter(x=>x.ex.includes(t.id)||x.inf.includes(t.id)).length,w=LEX.filter(l=>l.themes.includes(t.id)).length;
+    return '<button type="button" class="thc" data-act="stopen" data-v="'+t.id+'"><span class="thi">'+t.ic+'</span><b>'+esc(t.name)+'</b><small>'+n+(n===1?' registro':' registros')+(w?' · '+w+' palavras':'')+'</small></button>'}).join('')+'</div></div>';
+  return h;
+}
+function viewTema(id){
+  const t=themeById(id);if(!t){S.stopen=null;return ''}
+  const all=corpus().filter(x=>x.ex.includes(id)||x.inf.includes(id)).sort((a,b)=>(a.b??99)-(b.b??99)||(a.c??0)-(b.c??0));
+  const lx=LEX.filter(l=>l.themes.includes(id));
+  let h='<div class="card thhead"><button type="button" class="btn ghost sm" data-act="stback">‹ Voltar</button><h2>'+esc(t.name)+'</h2><p class="status">'+esc(t.desc)+'</p>'+(t.custom?'<button type="button" class="btn ghost sm" data-act="stedit" data-id="'+t.id+'">Editar tema</button>':'')+'</div>';
+  h+='<div class="card"><h2>O que você já registrou <small>'+all.length+'</small></h2>'
+   +(all.length?'<div class="rellist">'+all.map(x=>'<button type="button" class="rel" data-act="jedit" data-id="'+x.id+'"><span class="rh"><b>'+esc(x.ref||'Sem passagem')+'</b><i>'+esc(agoTxt(dayDiff(x.d,todayStr())))+'</i></span><span class="rt">'+esc(snipTxt(x.note,150))+'</span>'+(x.ex.includes(id)?'':'<span class="rw"><em>tema provável</em></span>')+'</button>').join('')+'</div>':'<div class="empty"><b>Nada ainda</b>Ao guardar um estudo, marque este tema, ou escreva palavras ligadas a ele. As passagens aparecem aqui em ordem bíblica.</div>')+'</div>';
+  if(lx.length){
+    const g=lx.filter(l=>l.lang==='G'),he=lx.filter(l=>l.lang==='H');
+    h+='<div class="card"><h2>Palavras no original <small>'+lx.length+'</small></h2><div class="lexl">'+he.concat(g).map(e=>lexCard({e,words:[]},false)).join('')+'</div></div>';
+  }
+  return h;
+}
+function openThemeModal(id){
+  const c=id?S.docs[id]:null;
+  openModal('<h2>'+(c?'Editar tema':'Novo tema')+'</h2><div class="field"><label for="th-name">Nome do tema</label><input id="th-name" maxlength="40" value="'+esc(c?c.name:'')+'" placeholder="Ex.: Descanso, Obediência, Sabedoria"></div>'
+   +'<div class="field"><label for="th-kw">Palavras que indicam este tema (separe por vírgula)</label><textarea id="th-kw" rows="2" maxlength="300" placeholder="descanso, sábado, repouso">'+esc(c?(c.kw||[]).join(', '):'')+'</textarea></div>'
+   +'<p class="status">Eu uso essas palavras para ligar automaticamente seus registros a este tema.</p>'
+   +'<div class="actions">'+(c?'<button class="btn ghost danger" data-act="stthdel" data-id="'+id+'">Excluir</button>':'')+'<button class="btn" data-act="close">Cancelar</button><button class="btn primary" data-act="stthsave"'+(c?' data-id="'+id+'"':'')+'>Salvar</button></div>');
+}
+function saveStudy(){
+  const c=stCombined(),note=c.note.trim();
+  if(!note){const e=$('#st-note');if(e)e.focus();toast('Escreva o que você percebeu para guardar');return}
+  const id=newId('bnote');
+  save(id,{kind:'bnote',type:'estudo',d:todayStr(),ref:c.ref.trim(),verse:c.verse.trim(),note,themes:[...S.stth],created:Date.now()});
+  S.stverse='';S.stnote='';S.stth=[];S.stref=null;S.stlast=id;toast('Estudo guardado');render();
+}
+document.addEventListener('input',e=>{
+  const i=e.target&&e.target.id;
+  if(i==='st-ref'){S.stref=e.target.value;stLive()}
+  else if(i==='st-verse'){S.stverse=e.target.value;S.stlast=null;stLive()}
+  else if(i==='st-note'){S.stnote=e.target.value;stLive()}
+});
+const _render1=render;
+render=function(){_render1.apply(this,arguments);if(S.route==='biblia'&&S.bsub==='estudo')stLive()};
+document.addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('[data-act^="st"]');
+  if(!b)return;const a=b.dataset.act;
+  if(!['stth','stsave','stopen','stback','stnew','stedit','stthsave','stthdel','stboth','stgo'].includes(a))return;
+  e.stopPropagation();e.stopImmediatePropagation();
+  if(a==='stth'){const v=b.dataset.v,i=S.stth.indexOf(v);i<0?S.stth.push(v):S.stth.splice(i,1);b.setAttribute('aria-pressed',i<0);stLive()}
+  else if(a==='stsave')saveStudy();
+  else if(a==='stgo'){S.bsub='estudo';S.stopen=null;S.route='biblia';location.hash='biblia';render();scrollTo(0,0)}
+  else if(a==='stopen'){S.stopen=b.dataset.v;render();scrollTo(0,0)}
+  else if(a==='stback'){S.stopen=null;render()}
+  else if(a==='stboth'){S.stboth=!S.stboth;stLive()}
+  else if(a==='stnew'||a==='stedit')openThemeModal(a==='stedit'?b.dataset.id:null);
+  else if(a==='stthsave'){
+    const name=($('#th-name').value||'').trim();if(!name){$('#th-name').focus();return}
+    const kw=($('#th-kw').value||'').split(/[,;\n]/).map(x=>x.trim()).filter(Boolean);
+    const id=b.dataset.id||newId('btheme');
+    save(id,{kind:'btheme',name,kw,created:(S.docs[id]&&S.docs[id].created)||Date.now()});closeModal();
+    if(!b.dataset.id)S.stth.push(id);toast('Tema salvo');render();
+  }
+  else if(a==='stthdel'){
+    if(b.dataset.armed){const id=b.dataset.id;remove(id);S.stth=S.stth.filter(x=>x!==id);S.stopen=null;closeModal();toast('Tema excluído')}
+    else{b.dataset.armed='1';b.textContent='Confirmar exclusão'}
+  }
+},true);
+/* cartão na Hoje e ligação na leitura */
+function studyRemindCard(){
+  const rp=remindPick();if(!rp)return '';
+  return '<div class="card remc"><div class="eyebrow">Para relembrar do seu estudo</div><button type="button" class="rel big" data-act="jedit" data-id="'+rp.id+'"><span class="rh"><b>'+esc(rp.ref||'Registro')+'</b><i>'+esc(agoTxt(dayDiff(rp.d,todayStr())))+'</i></span><span class="rt">'+esc(snipTxt(rp.note,160))+'</span></button><button type="button" class="btn ghost sm" data-act="stgo">Ver conexões</button></div>';
+}
+function readConn(nx){
+  if(!nx)return '';
+  const list=corpus().filter(x=>x.b===nx.b).sort((a,b)=>b.d.localeCompare(a.d)).slice(0,2);
+  if(!list.length)return '';
+  return '<div class="card connc"><h2>Você já escreveu sobre '+esc(BOOKS[nx.b][0])+'</h2>'+list.map(x=>'<button type="button" class="rel" data-act="jedit" data-id="'+x.id+'"><span class="rh"><b>'+esc(x.ref)+'</b><i>'+esc(agoTxt(dayDiff(x.d,todayStr())))+'</i></span><span class="rt">'+esc(snipTxt(x.note,130))+'</span></button>').join('')+'</div>';
+}
 const PALETTE=['#E0607E','#4C8DF0','#9B73E6','#E0A33A','#3DB27E','#26A5B5','#8A93A6'];
 let wdSel=[],editing=null;
 const opt=(v,l,sel)=>'<option value="'+esc(v)+'"'+(sel?' selected':'')+'>'+esc(l)+'</option>';
@@ -2986,6 +3442,7 @@ function openTask(id,preset,date,scope){
    +'<div class="two"><div class="field"><label for="f-shift">Turno</label><select id="f-shift">'+SHIFTS.map(([k,l])=>opt(k,l,k===(t.shift||''))).join('')+'</select></div><div class="field"><label for="f-int" id="f-intl">Repetir a cada</label><input id="f-int" type="number" min="1" max="52" value="'+(t.interval||1)+'"></div></div>'
    +'<div class="field"><label for="f-micro">Microtarefas (um passo por linha)</label><textarea id="f-micro" placeholder="Abrir o caderno&#10;Ler a primeira página&#10;Escrever uma frase">'+esc((t.micro||[]).join('\n'))+'</textarea><span class="status">Passos de até 2 minutos facilitam começar. Concluir o último conclui a tarefa.</span></div>'
    +'<div class="two"><div class="field"><label for="f-rem">Lembrete antecipado</label><select id="f-rem">'+REMIND.map(([k,l])=>opt(k,l,k===(t.remind||0))).join('')+'</select></div><div class="field"><label style="display:flex;gap:8px;align-items:center;color:var(--ink);margin-top:24px"><input id="f-imp" type="checkbox" style="width:auto;min-height:0"'+(t.important?' checked':'')+'> Importante</label></div></div>'
+   +'<div class="field"><label style="display:flex;gap:8px;align-items:flex-start;color:var(--ink)"><input id="f-kl" type="checkbox" style="width:auto;min-height:0;margin-top:3px"'+(t.keepLate?' checked':'')+'> <span>Se passar do dia sem fazer, manter como atrasada (continua aparecendo e eu posso marcar depois, mesmo com a tarefa do dia seguinte já criada)</span></label></div>'
    +'<div class="field"><label for="f-goal">Ligada à meta</label><select id="f-goal">'+opt('','Nenhuma',!t.goalId)+gs.map(g=>opt(g.id,g.title,g.id===t.goalId)).join('')+'</select></div>'
    +notesField(t,id)+'</details>'
    +'<div class="actions">'+(id?'<button class="btn ghost" data-act="archive">Arquivar</button>'+(rec?'<button class="btn ghost danger" data-act="delday" data-id="'+id+'">Excluir só '+(dctx===today?'hoje':'em '+esc(dctx.slice(8)+'/'+dctx.slice(5,7)))+'</button><button class="btn ghost danger" data-act="del" data-id="'+id+'">Excluir todas</button>':'<button class="btn ghost danger" data-act="del" data-id="'+id+'">Excluir</button>'):'')+'<button class="btn" data-act="close">Cancelar</button><button class="btn primary" data-act="savetask">'+(id?'Salvar':'Adicionar')+'</button></div>');
@@ -3014,7 +3471,7 @@ function saveTask(){
   }
   const microNew=$('#f-micro').value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,12);
   const t={...base,kind:'task',title,md:JSON.stringify(microNew)===JSON.stringify(base.micro||[])?(base.md||{}):{},area:$('#f-area').value,freq,interval:freq==='once'?1:Math.max(1,parseInt($('#f-int').value)||1),
-    weekdays:freq==='weekly'?wdSel.slice().sort():[],start:$('#f-start').value||todayStr(),time:$('#f-time').value,goalId:$('#f-goal').value,shift:$('#f-shift').value,dur:Math.max(0,parseInt($('#f-dur').value)||0),remind:parseInt($('#f-rem').value)||0,micro:$('#f-micro').value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,12),important:$('#f-imp').checked,notes:($('#f-notes')?$('#f-notes').value.trim():(base.notes||'')),done:base.done||{},archived:false,created:base.created||Date.now()};
+    weekdays:freq==='weekly'?wdSel.slice().sort():[],start:$('#f-start').value||todayStr(),time:$('#f-time').value,goalId:$('#f-goal').value,shift:$('#f-shift').value,dur:Math.max(0,parseInt($('#f-dur').value)||0),remind:parseInt($('#f-rem').value)||0,micro:$('#f-micro').value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,12),important:$('#f-imp').checked,keepLate:$('#f-kl')?$('#f-kl').checked:!!base.keepLate,notes:($('#f-notes')?$('#f-notes').value.trim():(base.notes||'')),done:base.done||{},archived:false,created:base.created||Date.now()};
   save(editing||newId('task'),t);closeModal();
 }
 
