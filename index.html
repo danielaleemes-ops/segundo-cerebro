@@ -2881,16 +2881,22 @@ function waitUrg(f,today){
   return [n<=3?'soon':'later','cobrar '+lb];
 }
 function waitCard(){
-  const l=waitList();if(!l.length)return '';
-  const today=todayStr();
-  const nT=l.filter(x=>x.w.follow&&x.w.follow<=today).length;
-  return '<div class="card waitc"><h2>Aguardando retorno <small>'+(nT?'<b class="wnow">'+nT+' para cobrar hoje</b> · ':'')+l.length+' no total</small></h2><div class="list">'+l.slice(0,10).map(x=>{
+  const all=waitList();if(!all.length)return '';
+  const today=todayStr(),F=S.wfil||'todas';
+  const isNow=x=>x.w.follow&&x.w.follow<=today,isNext=x=>x.w.follow&&x.w.follow>today,isNone=x=>!x.w.follow;
+  const cnt={todas:all.length,hoje:all.filter(isNow).length,prox:all.filter(isNext).length,sem:all.filter(isNone).length};
+  const l=F==='hoje'?all.filter(isNow):F==='prox'?all.filter(isNext):F==='sem'?all.filter(isNone):all;
+  const nT=cnt.hoje;
+  const seg='<div class="seg wfil" role="group" aria-label="Filtrar por data de cobrança" style="margin:6px 0 12px">'+[['todas','Todas'],['hoje','Hoje'],['prox','Próximas datas'],['sem','Sem data']].map(([k,n])=>'<button type="button" data-act="wfil" data-v="'+k+'" aria-pressed="'+(F===k)+'">'+n+' <small>'+cnt[k]+'</small></button>').join('')+'</div>';
+  const rows=l.map(x=>{
     const a=areaOf(x.t.area),days=dayDiff(x.w.since||today,today),u=waitUrg(x.w.follow,today);
     const row='<div class="row wrow u-'+u[0]+'"><button class="check" style="--c:'+esc(a.color)+'" role="checkbox" aria-checked="false" aria-label="Retorno chegou: concluir '+esc(x.t.title)+'" title="Retorno chegou: concluir" data-act="tog" data-id="'+x.t.id+'" data-date="'+x.s+'">'+ICON.check+'</button>'
      +'<div class="t" data-act="waitopen" data-id="'+x.t.id+'" data-date="'+x.s+'"><b>'+esc(x.t.title)+'</b><span><i class="dot" style="--c:'+esc(a.color)+'"></i>'+(x.w.who?'de '+esc(x.w.who)+' · ':'')+(days>0?'há '+days+(days===1?' dia':' dias'):'desde hoje')+'</span></div>'
      +'<span class="wdate u-'+u[0]+'">'+esc(u[1])+'</span></div>';
-    return swipeWrap(row,x.t.id,x.s,true)}).join('')+'</div><p class="swhint">Deslize uma linha para o lado: <b>Hoje</b> cobra hoje · <b>Excluir</b> remove.</p></div>';
+    return swipeWrap(row,x.t.id,x.s,true)}).join('');
+  return '<div class="card waitc"><h2>Aguardando retorno <small>'+(nT?'<b class="wnow">'+nT+' para cobrar hoje</b> · ':'')+all.length+' no total</small></h2>'+seg+'<div class="list">'+(rows||'<div class="empty"><b>Nada nesse filtro</b></div>')+'</div><p class="swhint">Deslize uma linha para o lado: <b>Hoje</b> cobra hoje · <b>Excluir</b> remove.</p></div>';
 }
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act="wfil"]');if(!b)return;e.stopPropagation();e.stopImmediatePropagation();S.wfil=b.dataset.v;render()},true);
 /* ---------- pesquisa em pop up (spotlight) ---------- */
 let SPOT_SEL=0;
 function spotItems(q){
@@ -2967,6 +2973,7 @@ function swToday(id,date){
 function swDel(id,date){
   const t=S.docs[id];if(!t)return;
   if(t.freq==='once'){remove(id);toast('Tarefa excluída');}
+  else if(t.wt&&t.wt[date]){const wt={...t.wt};delete wt[date];save(id,{...t,wt,skip:{...(t.skip||{}),[date]:true}});toast('Removida do aguardando e de '+date.slice(8)+'/'+date.slice(5,7)+'. A rotina continua nos outros dias.');}
   else{const sk={...(t.skip||{}),[date]:true};save(id,{...t,skip:sk});toast('Removida só de '+date.slice(8)+'/'+date.slice(5,7)+'. A rotina continua nos outros dias.');}
 }
 (function(){
