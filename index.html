@@ -1221,6 +1221,12 @@ input,select,textarea{border:1px solid var(--line)!important}
 .spart .ck{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:300;align-self:end;padding-bottom:8px}
 .day24 i.sl.nap{background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--plum) 45%,transparent) 0 4px,color-mix(in srgb,var(--plum) 25%,transparent) 4px 8px)}
 .day24 i.sl.nap.plan{outline:1px dashed var(--plum);outline-offset:-1px}
+/* v39 home mais enxuta */
+.sleepslim{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px!important}
+.sleepslim b{display:block;font-weight:400;font-size:15px}
+.sleepslim .status{font-size:12px}
+@media (min-width:1240px){.hgrid .hr{position:sticky;top:12px}}
+.hgrid .row .t span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
 </head><body><div class="app">
   <aside class="side" aria-label="Menu principal">
@@ -2705,6 +2711,7 @@ function sleepCard(compact){
     const txt=sm.night?'Dormiu '+esc(sm.night.a)+'–'+esc(sm.night.b)+(dn.length?' + '+dn.map(x=>esc(x.a)+'–'+esc(x.b)).join(' + '):''):'';
     return '<div class="card sleepsum"><div><div class="eyebrow">Sua noite</div><b>Dormiu '+esc(fmtDur(rec.slept)||'—')+'</b><span class="status"> · acordou às '+esc(sm.wake)+(txt&&dn.length?' ('+txt+')':'')+(pl.length?' · volta a dormir '+pl.map(x=>esc(x.a)+'–'+esc(x.b)).join(' e ')+' (planejado)':'')+' · dorme hoje às '+esc(rec.sleepAt)+(av?' · média de 7 dias: '+esc(fmtDur(av)):'')+'</span></div><div class="actions" style="margin:0"><button class="btn ghost" data-act="slnap">+ Voltei a dormir</button><button class="btn ghost" data-act="sleepedit">Editar</button></div></div>';
   }
+  if(compact&&!rec&&!S.slEdit)return '<div class="card sleepslim"><div><b>Como foi a sua noite?</b><span class="status">Registre para o Meu dia calcular seu tempo.</span></div><button class="btn ghost sm" data-act="sleepedit">Registrar</button></div>';
   const n=new Date(),nm=n.getHours()*60+n.getMinutes();
   const wk=rec?rec.wake:(nm<12*60?fmtClock(nm):p.wake),bd=rec?rec.sleepAt:p.sleep,hs=rec&&rec.slept?+(rec.slept/60).toFixed(2):'';
   const smd=sleepModel(rec);
@@ -3042,10 +3049,10 @@ function viewHoje(){
   else if(f==='wait')P+=wl.length?waitCard():'<div class="card empty flowempty"><b>Nada aguardando retorno</b>Quando uma tarefa depender de outra pessoa, deslize a linha e toque em "Aguardar". Ela some da sua lista e volta no dia de cobrar.</div>';
   else P+=doneCard(doneTodayList(due,today),due.length);
   let R='';
-  const gc=gCard(todayStr());if(gc)R+=gc;
   box.querySelectorAll('.hr>.card').forEach(c=>{const h=(c.querySelector('h2')||{}).textContent||'';if(/^(Lembretes|Oração)/.test(h))R+=c.outerHTML;else if(/^Semana/.test(h))R+='<details class="card weekd"><summary>'+h+'</summary>'+c.innerHTML.replace(/^<h2>.*?<\/h2>/,'')+'</details>'});
   R+=(typeof studyRemindCard==='function'?studyRemindCard():'');
   R+=sleepCard(true);
+  {const gc=gCard(todayStr());if(gc){const b=document.createElement('div');b.innerHTML=gc;const c=b.firstElementChild,h=c.querySelector('h2');if(c.querySelector('[data-act=gconnect]')||/Quase/.test(c.textContent)){R+='<details class="card weekd"><summary>'+(h?h.textContent:'Google Agenda')+'</summary>'+c.innerHTML.replace(/^<h2>.*?<\/h2>/,'')+'</details>'}else R+=gc}}
   const hero=q('.hero'),stats=q('.stats');
   return hero+stats+flowTabs({todo:todoL.length,doing:dl.length,wait:wl.length,done:dn.length})+'<div class="hgrid"><div class="hl">'+P+'</div><div class="hr">'+R+'</div></div>';
 }
