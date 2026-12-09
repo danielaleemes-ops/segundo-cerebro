@@ -1227,6 +1227,23 @@ input,select,textarea{border:1px solid var(--line)!important}
 .sleepslim .status{font-size:12px}
 @media (min-width:1240px){.hgrid .hr{position:sticky;top:12px}}
 .hgrid .row .t span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* v40 formulários delicados */
+.sheet{padding:24px 26px!important;border-radius:26px!important;width:min(480px,100%)}
+.sheet h2{font-size:22px!important;line-height:1.2;margin:0 0 14px;font-weight:400}
+.sheet .field{margin-bottom:12px}
+.sheet label{font-size:12px!important;font-weight:400;letter-spacing:.02em;color:var(--muted);margin-bottom:5px}
+.sheet input,.sheet select,.sheet textarea{min-height:40px;padding:8px 14px;font-size:14px;border-radius:14px}
+.sheet .chips{gap:6px}
+.sheet .seg,.sheet .chips{gap:6px}
+.sheet .seg button,.sheet .chip{min-height:32px!important;padding:0 12px!important;font-size:12.5px!important;font-weight:400!important;gap:6px}
+.sheet .chip .dot,.sheet .seg .dot{width:7px;height:7px}
+.sheet .actions{padding-top:10px}
+.sheet .btn{min-height:40px;padding:0 20px;font-size:14px}
+@media (max-width:520px){.sheet{padding:20px 18px calc(20px + env(safe-area-inset-bottom,0px))!important;border-radius:24px 24px 0 0!important}.sheet .seg button,.sheet .chip{min-height:34px!important}}
+.sheet .wd{flex:none;flex-direction:row;justify-content:flex-start;align-items:center;padding:0;gap:6px;border-radius:0;background:none}
+.sheet .wd button{width:34px;height:34px;border-radius:50%;font-size:12px;font-weight:400}
+.sheet input:not([type=checkbox]):not([type=radio]),.sheet select{height:42px;min-height:42px}
+.sheet textarea{min-height:80px}
 body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
 </head><body><div class="app">
   <aside class="side" aria-label="Menu principal">
@@ -2831,7 +2848,7 @@ function openWait(id,date){
   $('#sheet').classList.remove('wide');
   openModal('<h2>Aguardando retorno</h2><p class="status" style="margin:0">'+esc(eff(t,d).title)+'. Essa tarefa não depende de você agora. Ela sai da sua lista do dia e fica guardada aqui até você cobrar ou o retorno chegar.</p>'
    +'<div class="field"><label for="w-who">Esperando retorno de quem? (opcional)</label><input id="w-who" maxlength="60" value="'+esc(cur?cur.who||'':'')+'" placeholder="Ex.: Dra. Paula, banco, fornecedor"></div>'
-   +'<div class="field"><label>Lembrar de cobrar em</label><div class="chips" role="group" aria-label="Prazo para cobrar">'+[[1,'Amanhã'],[3,'3 dias'],[7,'1 semana'],[14,'2 semanas']].map(([n,l])=>'<button type="button" class="chip" data-act="wchip" data-n="'+n+'">'+l+'</button>').join('')+'</div>'
+   +'<div class="field"><label>Lembrar de cobrar em</label><div class="chips" role="group" aria-label="Prazo para cobrar">'+[[0,'Hoje'],[1,'Amanhã'],[3,'3 dias'],[7,'1 semana'],[14,'2 semanas']].map(([n,l])=>'<button type="button" class="chip" data-act="wchip" data-n="'+n+'">'+l+'</button>').join('')+'</div>'
    +'<input id="w-fu" type="date" value="'+esc(cur?cur.follow||'':'')+'" style="margin-top:8px"></div>'
    +'<div class="actions">'+(cur?'<button class="btn ghost" data-act="waitresume">Voltou para mim</button>':'')+'<button class="btn" data-act="close">Cancelar</button><button class="btn primary" data-act="waitsave">'+(cur?'Salvar':'Marcar como aguardando')+'</button></div>');
   const w=$('#w-who');if(w&&!matchMedia('(max-width:820px)').matches)w.focus();
