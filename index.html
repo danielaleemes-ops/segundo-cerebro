@@ -2728,7 +2728,7 @@ function doneCard(list,total){
   const min=list.reduce((s,x)=>s+x.min,0);
   return '<div class="card"><h2>Feito hoje <small>'+list.length+' de '+total+(min?' · '+fmtDur(min):'')+'</small></h2><div class="list">'
    +list.map((x,i)=>{const t=x.t,a=areaOf(t.area);
-     return '<div class="row done"><span class="num">'+(i+1)+'</span><button class="check on" style="--c:'+esc(a.color)+'" role="checkbox" aria-checked="true" aria-label="Desfazer '+esc(t.title)+'" data-act="tog" data-id="'+t.id+'" data-date="'+todayStr()+'">'+ICON.check+'</button>'
+     return '<div class="row done"><span class="num">'+(i+1)+'</span><button class="check on" style="--c:'+esc(a.color)+'" role="checkbox" aria-checked="true" aria-label="Desfazer '+esc(t.title)+'" data-act="tog" data-id="'+t.id+'" data-date="'+(x.late||todayStr())+'">'+ICON.check+'</button>'
       +'<div class="t" data-act="tpage" data-id="'+t.id+'"><b>'+esc(t.title)+'</b><span><i class="dot" style="--c:'+esc(a.color)+'"></i>'+esc(a.name)+(x.known?' · às '+fmtClock(x.at):'')+(x.min?' · '+fmtDur(x.min):'')+(x.late?' · atrasada de '+x.late.slice(8)+'/'+x.late.slice(5,7):'')+'</span></div></div>'}).join('')+'</div>'+lateDoneBlock()+'</div>';
 }
 // ---- sono ----
