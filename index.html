@@ -1244,6 +1244,8 @@ input,select,textarea{border:1px solid var(--line)!important}
 .sheet .wd button{width:34px;height:34px;border-radius:50%;font-size:12px;font-weight:400}
 .sheet input:not([type=checkbox]):not([type=radio]),.sheet select{height:42px;min-height:42px}
 .sheet textarea{min-height:80px}
+.hbtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+@media (max-width:520px){.hbtns .btn{padding:0 14px;font-size:13px}}
 body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
 </head><body><div class="app">
   <aside class="side" aria-label="Menu principal">
@@ -3479,6 +3481,7 @@ function openTask(id,preset,date,scope){
    +'<div class="field"><label>Quando se repete?</label><div class="chips" role="group" aria-label="Repetição">'+FCHIPS.map(([k,l])=>'<button type="button" class="chip" data-act="ffreq" data-v="'+k+'" aria-pressed="'+(k===t.freq)+'">'+l+'</button>').join('')+'</div><input type="hidden" id="f-freq" value="'+esc(t.freq)+'"></div>'
    +'<div class="field" id="f-wdbox"><label>Em quais dias?</label><div class="wd">'+['D','S','T','Q','Q','S','S'].map((l,i)=>'<button type="button" data-act="wd" data-i="'+i+'" aria-pressed="'+wdSel.includes(i)+'" aria-label="'+['domingo','segunda','terça','quarta','quinta','sexta','sábado'][i]+'">'+l+'</button>').join('')+'</div></div>'
    +'<div class="field"><label for="f-start" id="f-startl">Data</label><input id="f-start" type="date" value="'+esc(t.start||today)+'"></div>'
+   +'<div class="field" id="f-didbox"'+(id||t.freq!=='once'?' hidden':'')+'><div class="chips" role="group" aria-label="Atalho de data">'+[[today,'Hoje'],[addDays(today,-1),'Ontem'],[addDays(today,-2),'Anteontem']].map(([d,l])=>'<button type="button" class="chip" data-act="fdate" data-d="'+d+'">'+l+'</button>').join('')+'</div><label class="ck" style="display:flex;gap:8px;align-items:center;margin-top:8px"><input id="f-did" type="checkbox" style="width:auto"> Já fiz (guardar como feita nesse dia)</label></div>'
    +'<div class="field"><label>Área da vida</label><div class="chips" role="group" aria-label="Área"><button type="button" class="chip" data-act="farea" data-v="" aria-pressed="'+!t.area+'">Sem área</button>'+as.map(a=>'<button type="button" class="chip" data-act="farea" data-v="'+a.id+'" aria-pressed="'+(a.id===t.area)+'"><i class="dot" style="--c:'+esc(a.color)+'"></i>'+esc(a.name)+'</button>').join('')+'</div><input type="hidden" id="f-area" value="'+esc(t.area||'')+'"></div>'
    +'<details class="adv" id="f-adv"'+(id?' open':'')+'><summary>Mais opções</summary>'
    +'<div class="two"><div class="field"><label for="f-time">Horário</label><input id="f-time" type="time" value="'+esc(t.time||'')+'"></div><div class="field"><label for="f-dur">Duração (minutos)</label><input id="f-dur" type="number" min="0" max="1440" step="5" value="'+(t.dur||'')+'" placeholder="Ex.: 30"></div></div>'
@@ -3499,6 +3502,7 @@ function syncFreq(){
   $('#f-int').parentElement.hidden=v==='once';
   $('#f-intl').textContent='Repetir a cada '+(UNIT[v]?'('+UNIT[v]+'s)':'');
   $('#f-startl').textContent=v==='once'?'Data':'Começa em';
+  const db=$('#f-didbox');if(db)db.hidden=!!editing||v!=='once';
 }
 function saveTask(){
   const title=$('#f-title').value.trim();
@@ -3515,8 +3519,24 @@ function saveTask(){
   const microNew=$('#f-micro').value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,12);
   const t={...base,kind:'task',title,md:JSON.stringify(microNew)===JSON.stringify(base.micro||[])?(base.md||{}):{},area:$('#f-area').value,freq,interval:freq==='once'?1:Math.max(1,parseInt($('#f-int').value)||1),
     weekdays:freq==='weekly'?wdSel.slice().sort():[],start:$('#f-start').value||todayStr(),time:$('#f-time').value,goalId:$('#f-goal').value,shift:$('#f-shift').value,dur:Math.max(0,parseInt($('#f-dur').value)||0),remind:parseInt($('#f-rem').value)||0,micro:$('#f-micro').value.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,12),important:$('#f-imp').checked,keepLate:$('#f-kl')?$('#f-kl').checked:!!base.keepLate,notes:($('#f-notes')?$('#f-notes').value.trim():(base.notes||'')),done:base.done||{},archived:false,created:base.created||Date.now()};
+  if(!editing&&freq==='once'&&$('#f-did')&&$('#f-did').checked&&t.start<=todayStr()){
+    const now=Date.now(),s0=t.start;t.done={[s0]:true};t.doneAt={};t.doneReal={};
+    if(s0===todayStr())t.doneAt[s0]=now;else t.doneReal[s0]=now;
+    if(t.dur)t.spent={[s0]:t.dur};
+  }
+  const wasLog=!editing&&t.done&&Object.keys(t.done).length;
   save(editing||newId('task'),t);closeModal();
+  if(wasLog)toast('Registrada em '+t.start.slice(8)+'/'+t.start.slice(5,7)+(t.dur?' · '+fmtDur(t.dur):''));
 }
+function fdSync(){
+  const st=$('#f-start'),dd=$('#f-did');if(!st||!dd||!st.value)return;
+  const past=st.value<todayStr();
+  if(past){dd.checked=true;const a=$('#f-adv');if(a)a.open=true}else if(st.value>todayStr())dd.checked=false;
+  document.querySelectorAll('#f-didbox .chip').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.d===st.value)));
+}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act="fdate"]');if(!b)return;e.stopPropagation();e.stopImmediatePropagation();$('#f-start').value=b.dataset.d;fdSync()},true);
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='f-start')fdSync()});
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='f-start')fdSync()});
 
 function openGoal(id){
   const g=id?{...S.docs[id]}:{current:0,target:10,auto:false,area:S.area!=='all'?S.area:(areas()[0]||{}).id};
