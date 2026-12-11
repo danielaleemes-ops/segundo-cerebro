@@ -1312,6 +1312,41 @@ input,select,textarea{border:1px solid var(--line)!important}
 .addcat{display:flex;gap:8px;margin-top:8px}.addcat input{flex:1;min-width:0}
 [hidden]{display:none!important}
 .finnav .cap{text-transform:none!important}
+/* v44 finanças: rápido, dia a dia, tablet e celular */
+.nofab .fab{display:none!important}
+.fquick{display:flex;gap:8px;align-items:center;margin:4px 0 6px}
+.fquick input{flex:1;min-width:0;height:48px;border-radius:24px;padding:0 20px;font-size:15px}
+.fquick .btn{width:48px;height:48px;padding:0;border-radius:50%;flex:none;display:grid;place-items:center}
+.fqprev{min-height:20px;margin:0 6px 8px!important;font-size:12.5px}.fqprev.ok{color:var(--ink)}
+.finhero .fh3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.finhero .fh3 b{overflow-wrap:normal;white-space:nowrap;font-size:clamp(11.5px,3.4vw,15px)}
+.finhero .fprog{margin-top:14px}.finhero .fprog .bar{background:rgba(255,255,255,.16);--c:#E9A6DB}
+.finhero .fprog span{display:block;font-size:11.5px;opacity:.7;margin-top:6px}
+.fgrid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
+.fcol{display:flex;flex-direction:column;gap:14px;min-width:0}
+@media (min-width:700px){.fgrid{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px}.finhero{padding:26px 28px 22px}.finhero>b{font-size:44px}.finhero .fh3 b{font-size:17px}}
+.dayg{margin-bottom:6px}
+.dayh{display:flex;justify-content:space-between;align-items:baseline;padding:10px 4px 6px;font-size:12.5px;color:var(--muted);text-transform:capitalize}
+.dayh b{font-weight:500;color:var(--ink)}
+.mov{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 12px;margin:0 0 6px;border-radius:18px;background:var(--surface,#fff);border:1px solid var(--line)}
+.mov.done{opacity:.62}
+.mov .t{min-width:0;cursor:pointer}.mov .t b{display:block;font-weight:500;font-size:14.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mov .t span{display:block;font-size:12px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mov .r{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.mov .amt{font-weight:500!important;font-size:14.5px}
+.mic{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:15px;font-weight:500;color:#fff;background:var(--c);flex:none}
+.mic.sm{width:28px;height:28px;font-size:12px}
+.pill{border:1px solid var(--line);background:transparent;color:var(--muted);font:inherit;font-size:11.5px;padding:3px 10px;border-radius:99px;cursor:pointer;min-height:26px}
+.pill.on{background:color-mix(in srgb,var(--ok,#2E8B57) 16%,transparent);border-color:transparent;color:var(--ok,#2E8B57)}
+.catrow{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto auto;gap:10px;align-items:center}
+.catrow .bar{height:4px;margin-top:6px}
+@media (max-width:520px){.hbtns{width:100%;justify-content:space-between}.hbtns .btn.icn{width:42px;padding:0}#view{padding-bottom:110px}.card{padding:16px!important}}
+@media (min-width:600px) and (max-width:1100px){#view{padding-bottom:130px}}
+.dayh{text-transform:none!important}
+.fqprev{min-height:0;margin:2px 8px 6px!important}.fqprev:empty{display:none}
+.catrow{grid-template-columns:auto minmax(0,1fr) auto!important}.catrow .tag{display:none}
+.catrow .t b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.finnav{margin:6px 0 10px}
 body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
 </head><body><div class="app">
   <aside class="side" aria-label="Menu principal">
@@ -3763,6 +3798,16 @@ function openFin(id,preset){
    +'<div class="actions">'+(id?'<button class="btn ghost danger" data-act="delfin" data-id="'+id+'">Excluir</button>':'')+'<button class="btn" data-act="close">Cancelar</button><button class="btn primary" data-act="savefin">Salvar</button></div>');
   fillCats(t.cat);
 }
+function finMk(o){
+  const base=o.base?{...o.base}:{};delete base.instTotal;delete base.until;
+  const inst=o.type==='in'?1:Math.max(1,+o.inst||1),card=o.type==='in'?'':(o.card||'');
+  const doc={...base,kind:'fin',type:o.type,title:o.title,amount:r2(o.amount),cat:o.cat,freq:o.freq||'once',interval:base.interval||1,start:o.start,notes:o.notes||'',paid:base.paid||{},card,inst};
+  if(inst>1){
+    if(card)doc.freq='once';
+    else{const d=pd(o.start),ym=ymAdd(o.start.slice(0,7),inst-1);doc.freq='monthly';doc.instTotal=r2(o.amount);doc.amount=r2(o.amount/inst);doc.until=ym+'-'+pad(Math.min(d.getDate(),dim(ym)))}
+  }
+  return doc;
+}
 function saveFin(){
   const title=$('#x-title').value.trim(),amt=parseFloat($('#x-amt').value),type=$('#f-type').dataset.v;
   if(!title){$('#x-title').focus();toast('Dê um nome ao lançamento');return}
@@ -3770,15 +3815,80 @@ function saveFin(){
   let cat=$('#x-cat').value;
   if(cat==='__new'){cat=finCatAdd(type,$('#x-newcat').value);if(!cat){$('#x-newcat').focus();toast('Escreva o nome da categoria');return}}
   let card=type==='in'?'':$('#x-card').value;if(card==='__newcard')card='';
-  const inst=type==='in'?1:Math.max(1,+$('#x-inst').value||1),start=$('#x-start').value||todayStr();
-  let freq=$('#x-freq').value;
-  const base=editing?{...S.docs[editing]}:{};delete base.instTotal;delete base.until;
-  const doc={...base,kind:'fin',type,title,amount:r2(amt),cat,freq,interval:base.interval||1,start,notes:$('#x-notes').value.trim(),paid:base.paid||{},card,inst};
-  if(inst>1){
-    if(card){doc.freq='once'}
-    else{const d=pd(start),ym=ymAdd(start.slice(0,7),inst-1);doc.freq='monthly';doc.instTotal=r2(amt);doc.amount=r2(amt/inst);doc.until=ym+'-'+pad(Math.min(d.getDate(),dim(ym)))}
-  }
+  const inst=type==='in'?1:Math.max(1,+$('#x-inst').value||1);
+  const doc=finMk({base:editing?S.docs[editing]:null,type,title,amount:amt,cat,card,inst,start:$('#x-start').value||todayStr(),freq:$('#x-freq').value,notes:$('#x-notes').value.trim()});
   save(editing||newId('fin'),doc);closeModal();toast(inst>1?'Compra parcelada salva':'Lançamento salvo');
+}
+/* ---- lançamento rápido: "mercado 82,50", "tênis 600 3x nubank", "recebi 5000 salário" ---- */
+const FKW={
+ 'Alimentação':['mercado','supermercado','ifood','restaurante','lanche','padaria','comida','café','cafe','açougue','acougue','pizza','pão','pao','hamburguer','almoço','almoco','jantar','feira'],
+ 'Transporte':['uber','99','gasolina','combustível','combustivel','estacionamento','ônibus','onibus','metrô','metro','pedágio','pedagio','passagem'],
+ 'Moradia':['aluguel','condomínio','condominio','luz','água','agua','internet','gás','gas','iptu','reforma'],
+ 'Saúde':['farmácia','farmacia','médico','medico','consulta','remédio','remedio','dentista','plano','exame','terapia'],
+ 'Educação':['curso','livro','faculdade','escola','mensalidade','aula'],
+ 'Lazer':['cinema','netflix','spotify','viagem','bar','show','jogo','passeio','streaming'],
+ 'Doações':['dízimo','dizimo','oferta','doação','doacao'],
+ 'Salário':['salário','salario'],
+ 'Renda extra':['freela','extra','bônus','bonus','venda']
+};
+const fnorm=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function finParse(raw){
+  const today=todayStr();let s=' '+String(raw||'').toLowerCase()+' ';
+  const o={type:'out',amount:0,inst:1,card:'',date:today,title:'',cat:'',cardName:''};
+  if(/(^|\s)(recebi|receita|entrada|ganhei)(\s|$)/.test(s)||/^\s*\+/.test(s)){o.type='in';s=s.replace(/(^|\s)(recebi|receita|entrada|ganhei)(?=\s)/g,' ').replace(/^\s*\+/,' ')}
+  if(/\banteontem\b/.test(s)){o.date=addDays(today,-2);s=s.replace(/\banteontem\b/,' ')}
+  else if(/\bontem\b/.test(s)){o.date=addDays(today,-1);s=s.replace(/\bontem\b/,' ')}
+  else if(/\bhoje\b/.test(s))s=s.replace(/\bhoje\b/,' ');
+  const dm=s.match(/\b(\d{1,2})\/(\d{1,2})\b/);
+  if(dm){const y=+today.slice(0,4),d=y+'-'+pad(+dm[2])+'-'+pad(+dm[1]);if(+dm[2]>=1&&+dm[2]<=12){o.date=d>today?(y-1)+d.slice(4):d;s=s.replace(dm[0],' ')}}
+  const im=s.match(/\b(\d{1,2})\s*x\b/);if(im){o.inst=Math.min(48,Math.max(1,+im[1]));s=s.replace(im[0],' ')}
+  const sn=fnorm(s);
+  finCards().forEach(c=>{const n=fnorm(c.name).trim();if(n&&!o.card&&(' '+sn+' ').includes(' '+n+' ')){o.card=c.id;o.cardName=c.name;const re=new RegExp('(^|\\s)(cart[aã]o\\s+)?'+c.name.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?=\\s)','i');s=s.replace(re,' ')}});
+  s=s.replace(/\bcart[aã]o\b|\bcr[eé]dito\b|\bno\b|\bna\b|\bem\b|\bde\b|\bpor\b|\bpaguei\b|\bgastei\b|\bcomprei\b|\breais\b|\bpara\b|\bcom\b|r\$/g,' ');
+  const am=s.match(/(\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?|\d+,\d{1,2}|\d+\.\d{1,2}|\d+)/);
+  if(am){let v=am[1];if(/,/.test(v))v=v.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(v))v=v.replace(/\./g,'');o.amount=parseFloat(v)||0;s=s.replace(am[0],' ')}
+  const title=s.replace(/\s+/g,' ').trim();o.title=title?title[0].toUpperCase()+title.slice(1):(o.type==='in'?'Entrada':'Compra');
+  const tn=fnorm(title),list=finCats(o.type==='in'?'in':'out');
+  o.cat=list.find(c=>tn&&tn.split(' ').some(w=>w&&fnorm(c)===w))||'';
+  if(!o.cat)for(const [c,ws] of Object.entries(FKW)){if(list.includes(c)&&ws.some(w=>tn.split(' ').includes(fnorm(w)))){o.cat=c;break}}
+  if(!o.cat)o.cat=list.includes('Outros')?'Outros':list[0];
+  if(o.type==='in'&&o.card){o.card='';o.cardName=''}
+  return o;
+}
+function finQuickPrev(){
+  const el=$('#fq-prev'),v=$('#fq');if(!el||!v)return;
+  const o=finParse(v.value);
+  if(!v.value.trim()||!o.amount){el.textContent=v.value.trim()?'Falta o valor. Ex.: '+v.value.trim()+' 50':'';el.classList.remove('ok');return}
+  const d=o.date===todayStr()?'hoje':fmtShort(o.date);
+  el.classList.add('ok');
+  el.textContent=(o.type==='in'?'+ ':'− ')+money(o.amount)+' · '+o.title+' · '+o.cat+' · '+d+(o.card?' · '+o.cardName+(o.inst>1?' em '+o.inst+'x':''):(o.inst>1?' · '+o.inst+'x':(o.type==='in'?'':' · à vista')));
+}
+function finQuickSave(){
+  const v=$('#fq');if(!v)return;const o=finParse(v.value);
+  if(!v.value.trim())return;
+  if(!o.amount){toast('Falta o valor. Ex.: mercado 82,50');v.focus();return}
+  const doc=finMk({type:o.type,title:o.title,amount:o.amount,cat:o.cat,card:o.card,inst:o.inst,start:o.date,freq:'once'});
+  if(!doc.card&&doc.freq==='once')doc.paid={[o.date]:true};
+  v.value='';
+  S.finMonth=o.date.slice(0,7);
+  save(newId('fin'),doc);toast((o.type==='in'?'Entrada':'Gasto')+' lançado: '+o.title+' · '+money(o.amount));
+}
+function catColor(c){let h=0;for(const ch of String(c))h=(h*31+ch.charCodeAt(0))%CARDCOL.length;return CARDCOL[h]}
+function dayLab(s){const t=todayStr();if(s===t)return 'Hoje';if(s===addDays(t,-1))return 'Ontem';if(s===addDays(t,1))return 'Amanhã';return pd(s).toLocaleDateString('pt-BR',{weekday:'short',day:'numeric',month:'short'}).replace('.','').replace('.','').replace(/^./,x=>x.toUpperCase())}
+function movRow(o){
+  const f=o.f,isIn=f.type==='in',col=catColor(f.cat||'Outros');
+  return '<div class="mov'+(o.paid?' done':'')+'"><i class="mic" style="--c:'+col+'">'+esc((f.cat||'O')[0])+'</i>'
+   +'<div class="t" data-act="editfin" data-id="'+f.id+'"><b>'+esc(f.title)+'</b><span>'+esc(f.cat||'Outros')+(f.freq!=='once'&&f.inst<=1?' · '+esc((FLABEL[f.freq]||'').toLowerCase()):'')+instNote(f,o.s)+'</span></div>'
+   +'<div class="r"><b class="amt '+(isIn?'in':'')+'">'+(isIn?'+':'−')+' '+money(f.amount)+'</b><button class="pill'+(o.paid?' on':'')+'" data-act="fpay" data-id="'+f.id+'" data-date="'+o.s+'" aria-pressed="'+o.paid+'">'+(o.paid?(isIn?'Recebido':'Pago'):(isIn?'A receber':'A pagar'))+'</button></div></div>';
+}
+function invMov(v){
+  const c=v.card;
+  return '<div class="mov inv'+(v.paid?' done':'')+'"><i class="mic" style="--c:'+cardColor(c)+'">▭</i><div class="t" data-act="finv" data-id="'+c.id+'" data-ym="'+v.ym+'"><b>Fatura '+esc(c.name)+'</b><span>'+v.items.length+(v.items.length===1?' compra':' compras')+' · '+(v.paid?'paga':v.closed?'fechada':'aberta')+' · ver itens</span></div><div class="r"><b class="amt">− '+money(v.total)+'</b><button class="pill'+(v.paid?' on':'')+'" data-act="fcardpay" data-id="'+c.id+'" data-ym="'+v.ym+'" aria-pressed="'+v.paid+'">'+(v.paid?'Paga':'A pagar')+'</button></div></div>';
+}
+function finCardSpend(ym){
+  const out=[];finCards().forEach(c=>fins().filter(f=>f.card===c.id&&f.type!=='in').forEach(f=>{
+    if(f.freq==='once'&&f.start.slice(0,7)===ym)out.push({f,c,s:f.start})}));
+  return out.sort((a,b)=>b.s.localeCompare(a.s));
 }
 /* ---- cartões ---- */
 function openCard(id){
@@ -3822,22 +3932,31 @@ function finMonthNav(ym){
 }
 function viewFin(){
   const hide=profile().hideMoney;
-  const btns='<span class="hbtns"><button class="btn ghost" data-act="fhide" aria-pressed="'+!!hide+'" aria-label="'+(hide?'Mostrar valores':'Ocultar valores')+'">'+(hide?'Mostrar':'Ocultar')+'</button><button class="btn ghost" data-act="fcats">Categorias</button><button class="btn primary" data-act="newfin">'+ICON.plus+'Lançar</button></span>';
+  const btns='<span class="hbtns"><button class="btn ghost" data-act="fhide" aria-pressed="'+!!hide+'" aria-label="'+(hide?'Mostrar valores':'Ocultar valores')+'" title="'+(hide?'Mostrar valores':'Ocultar valores')+'">'+(hide?'Mostrar':'Ocultar')+'</button><button class="btn ghost" data-act="fcats">Categorias</button><button class="btn primary" data-act="newfin">'+ICON.plus+'Lançar</button></span>';
   let h=head('Finanças','Só você vê esta área',btns)+finTabs();
   if(S.finTab==='cartoes')return h+finCardsView();
   if(S.finTab==='parcelas')return h+finParcelasView();
   const ym=S.finMonth;
-  if(!fins().length&&!finCards().length&&S.ready)return h+'<div class="card empty"><b>Comece pelo que se repete</b>Cadastre salário, aluguel e assinaturas uma única vez e eles aparecem sozinhos em todos os meses. Se você usa cartão de crédito, cadastre o cartão para ver a fatura de cada mês e as parcelas.<div class="actions" style="justify-content:center"><button class="btn primary" data-act="newfin">'+ICON.plus+'Novo lançamento</button><button class="btn" data-act="newcard">Cadastrar cartão</button></div></div>';
   const occ=finMonth(ym),ins=occ.filter(o=>o.f.type==='in'),outs=occ.filter(o=>o.f.type!=='in'),invs=monthInvoices(ym);
   const sum=l=>l.reduce((n,o)=>n+(Number(o.f.amount)||0),0),sumI=l=>l.reduce((n,v)=>n+v.total,0);
-  const tin=sum(ins),tout=sum(outs)+sumI(invs),pend=sum(outs.filter(o=>!o.paid))+sumI(invs.filter(v=>!v.paid)),bal=tin-tout;
+  const tin=sum(ins),tout=sum(outs)+sumI(invs),pend=sum(outs.filter(o=>!o.paid))+sumI(invs.filter(v=>!v.paid)),bal=tin-tout,recv=sum(ins.filter(o=>o.paid)),paidOut=sum(outs.filter(o=>o.paid))+sumI(invs.filter(v=>v.paid));
+  h+='<div class="fquick"><input id="fq" autocomplete="off" enterkeyhint="done" placeholder="Lance: mercado 82,50 · uber 23 nubank"><button class="btn primary" data-act="fquick" aria-label="Lançar">'+ICON.plus+'</button></div><p class="status fqprev" id="fq-prev"></p>';
   h+=finMonthNav(ym);
-  h+='<div class="finhero"><small>Saldo previsto do mês</small><b class="'+(bal<0?'neg':'')+'">'+money(bal)+'</b><div class="fh3"><div><span>Entradas</span><b class="pos">'+money(tin)+'</b></div><div><span>Saídas</span><b>'+money(tout)+'</b></div><div><span>Falta pagar</span><b>'+money(pend)+'</b></div></div></div>';
-  if(invs.length)h+='<div class="card"><h2>Faturas do cartão <small>'+invs.length+'</small></h2><div class="list">'+invs.map(invRow).join('')+'</div><p class="swhint">Toque na fatura para ver o que tem nela.</p></div>';
+  h+='<div class="finhero"><small>Saldo previsto do mês</small><b class="'+(bal<0?'neg':'')+'">'+money(bal)+'</b><div class="fh3"><div><span>Entradas</span><b class="pos">'+money(tin)+'</b></div><div><span>Saídas</span><b>'+money(tout)+'</b></div><div><span>Falta pagar</span><b>'+money(pend)+'</b></div></div>'
+   +'<div class="fprog"><div class="bar"><i style="width:'+Math.min(100,tout?paidOut/tout*100:0)+'%"></i></div><span>Já pago '+money(paidOut)+' de '+money(tout)+(tin?' · recebido '+money(recv):'')+'</span></div></div>';
+  if(!fins().length&&!finCards().length&&S.ready)return h+'<div class="card empty"><b>Comece pelo campo acima</b>Escreva um gasto do jeito que você falaria, como “mercado 82,50” ou “recebi 5000 salário”, e toque em +. Se usa cartão de crédito, cadastre-o na aba Cartões para ver cada fatura e as parcelas.<div class="actions" style="justify-content:center"><button class="btn" data-act="newcard">Cadastrar cartão</button></div></div>';
   const cats={};outs.forEach(o=>{const c=o.f.cat||'Outros';cats[c]=(cats[c]||0)+(Number(o.f.amount)||0)});invs.forEach(v=>v.items.forEach(i=>{const c=i.f.cat||'Outros';cats[c]=(cats[c]||0)+i.amt}));
   const cl=Object.entries(cats).sort((a,b)=>b[1]-a[1]),mx=cl.length?cl[0][1]:1;
-  if(cl.length)h+='<div class="card"><h2>Para onde vai o dinheiro</h2><div class="list">'+cl.map(([c,v])=>'<div class="row catrow"><div class="t"><b>'+esc(c)+'</b><div class="bar"><i style="width:'+(v/mx*100)+'%"></i></div></div><span class="tag">'+Math.round(v/(tout||1)*100)+'%</span><b class="amt">'+money(v)+'</b></div>').join('')+'</div></div>';
-  h+='<div class="card"><h2>Lançamentos do mês <small>'+occ.length+'</small></h2><div class="list">'+(occ.length?occ.map(finRow).join(''):'<div class="empty"><b>Nada neste mês</b>Entradas e saídas à vista aparecem aqui. Compras no cartão ficam dentro da fatura.</div>')+'</div></div>';
+  const byDay={};occ.forEach(o=>{(byDay[o.s]=byDay[o.s]||{rows:[],tot:0}).rows.push(movRow(o));byDay[o.s].tot+=(o.f.type==='in'?1:-1)*(Number(o.f.amount)||0)});
+  invs.forEach(v=>{(byDay[v.due]=byDay[v.due]||{rows:[],tot:0}).rows.push(invMov(v));byDay[v.due].tot-=v.total});
+  const days=Object.keys(byDay).sort().reverse();
+  const mov=days.length?days.map(d=>'<div class="dayg"><div class="dayh"><b>'+esc(dayLab(d))+'</b><span>'+(byDay[d].tot<0?'− ':'+ ')+money(Math.abs(byDay[d].tot))+'</span></div>'+byDay[d].rows.join('')+'</div>').join(''):'<div class="empty"><b>Nada neste mês</b>Use o campo acima para lançar o primeiro gasto.</div>';
+  const cs=finCardSpend(ym),csT=r2(cs.reduce((n,x)=>n+(Number(x.f.amount)||0),0));
+  h+='<div class="fgrid"><div class="fcol">'
+   +'<div class="card"><h2>Movimentações <small>'+(occ.length+invs.length)+'</small></h2>'+mov+'</div></div><div class="fcol">'
+   +(cl.length?'<div class="card"><h2>Para onde vai o dinheiro</h2><div class="list">'+cl.map(([c,v])=>'<div class="row catrow"><i class="mic sm" style="--c:'+catColor(c)+'">'+esc(c[0])+'</i><div class="t"><b>'+esc(c)+'</b><div class="bar" style="--c:'+catColor(c)+'"><i style="width:'+(v/mx*100)+'%"></i></div></div><span class="tag">'+Math.round(v/(tout||1)*100)+'%</span><b class="amt">'+money(v)+'</b></div>').join('')+'</div></div>':'')
+   +(cs.length?'<div class="card"><h2>Gasto no cartão neste mês <small>'+money(csT)+'</small></h2><p class="status" style="margin:-4px 0 10px">Entra nas faturas dos próximos meses.</p><div class="list">'+cs.map(x=>'<div class="mov"><i class="mic" style="--c:'+cardColor(x.c)+'">▭</i><div class="t" data-act="editfin" data-id="'+x.f.id+'"><b>'+esc(x.f.title)+'</b><span>'+esc(x.c.name)+' · '+fmtShort(x.s)+(x.f.inst>1?' · '+x.f.inst+'x de '+money(r2(x.f.amount/x.f.inst)):'')+' · fatura '+esc(ymLab(cardDueYm(x.c,x.s)))+'</span></div><b class="amt">'+money(x.f.amount)+'</b></div>').join('')+'</div></div>':'')
+   +'</div></div>';
   return h;
 }
 function finCardsView(){
@@ -3883,7 +4002,7 @@ function finParcelasView(){
 }
 /* ---- eventos ---- */
 document.addEventListener('click',e=>{
-  const b=e.target.closest&&e.target.closest('[data-act="fintab"],[data-act="newcard"],[data-act="editcard"],[data-act="savecard"],[data-act="delcard"],[data-act="fcardpay"],[data-act="finv"],[data-act="fcats"],[data-act="addcat"],[data-act="delcat"],[data-act="fbuy"]');
+  const b=e.target.closest&&e.target.closest('[data-act="fintab"],[data-act="newcard"],[data-act="editcard"],[data-act="savecard"],[data-act="delcard"],[data-act="fcardpay"],[data-act="finv"],[data-act="fcats"],[data-act="addcat"],[data-act="delcat"],[data-act="fbuy"],[data-act="fquick"]');
   if(!b)return;e.stopPropagation();e.stopImmediatePropagation();
   const a=b.dataset.act,id=b.dataset.id;
   if(a==='fintab'){S.finTab=b.dataset.v;render()}
@@ -3898,6 +4017,7 @@ document.addEventListener('click',e=>{
   else if(a==='finv')openInvoice(id,b.dataset.ym);
   else if(a==='fcats')openCats();
   else if(a==='fbuy')openFin(null,{card:id});
+  else if(a==='fquick')finQuickSave();
   else if(a==='addcat'){const t=b.dataset.t,inp=$('#nc-'+t),n=finCatAdd(t,inp.value);if(!n){inp.focus();return}openCats();toast('Categoria "'+n+'" criada')}
   else if(a==='delcat'){const t=b.dataset.t,m=S.docs.fincats||{};persist('fincats',{...m,kind:'meta',[t]:(m[t]||[]).filter(c=>c!==b.dataset.v)});openCats()}
 },true);
@@ -3907,7 +4027,9 @@ document.addEventListener('change',e=>{
   else if(i==='x-card'){if(e.target.value==='__newcard'){e.target.value='';toast('Cadastre o cartão na aba Cartões e volte aqui');}finPrev()}
   else if(i==='x-inst'||i==='x-start')finPrev();
 });
-document.addEventListener('input',e=>{if(e.target&&e.target.id==='x-amt')finPrev()});
+document.addEventListener('input',e=>{if(e.target&&e.target.id==='x-amt')finPrev();if(e.target&&e.target.id==='fq')finQuickPrev()});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='fq'){e.preventDefault();finQuickSave()}});
+const _rfin=render;render=function(){const fq=document.getElementById('fq'),v=fq?fq.value:'',foc=fq&&document.activeElement===fq;_rfin();document.body.classList.toggle('nofab',S.route==='financas');const n=document.getElementById('fq');if(n&&v){n.value=v;if(foc)n.focus();finQuickPrev()}};
 const PALETTE=['#E0607E','#4C8DF0','#9B73E6','#E0A33A','#3DB27E','#26A5B5','#8A93A6'];
 let wdSel=[],editing=null;
 const opt=(v,l,sel)=>'<option value="'+esc(v)+'"'+(sel?' selected':'')+'>'+esc(l)+'</option>';
