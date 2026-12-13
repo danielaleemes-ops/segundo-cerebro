@@ -1446,6 +1446,11 @@ body.dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
  #sbopen{left:14px;top:14px;display:none}
  body.sbc #sbopen{display:grid}body.sbc .side{display:none}body.sbc .app{grid-template-columns:minmax(0,1fr)!important;max-width:1320px!important;padding-left:56px}}
 .chart .ax{font-size:6.5px!important}.dash .wide .chart{max-height:200px}
+/* v47 calendário: check embaixo, feitas clarinhas */
+.ct:not(.gev){grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"t t t" "c . g";row-gap:3px}
+.ct:not(.gev) .ctb{grid-area:t}.ct:not(.gev) .check{grid-area:c}.ct:not(.gev) .grip{grid-area:g}
+.ct.done{opacity:.3!important}.ct.done:hover{opacity:.6!important}
+.mcell .ct:not(.gev){grid-template-columns:minmax(0,1fr);grid-template-areas:"t"}
 body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
 </head><body><div class="app">
   <aside class="side" aria-label="Menu principal">
@@ -4240,6 +4245,7 @@ function openMove(id,from){
    +'<div class="field" style="margin-top:12px"><label for="mv-d">Outra data</label><input id="mv-d" type="date" value="'+from+'"></div>'
    +'<div class="actions"><button class="btn" data-act="close">Cancelar</button><button class="btn primary" data-act="mvgo" data-id="'+id+'" data-from="'+from+'" data-to="">Mover</button></div>');
 }
+function calSort(l){const ord=areas().map(a=>a.id);const ix=t=>{const i=ord.indexOf(t.area||'');return i<0?999:i};return l.slice().sort((a,b)=>ix(a)-ix(b)||(a.time||'99:99').localeCompare(b.time||'99:99'))}
 function calCard(t,s,mini){
   const a=areaOf(t.area),dd=isDone(t,s);
   return '<div class="ct'+(dd?' done':'')+(mini?' mini':'')+'" data-drag="'+t.id+'" data-from="'+s+'" style="--c:'+esc(a.color)+'">'
@@ -4266,7 +4272,7 @@ function weekNav(ws,we,done,nt,tot){
 function viewCal(){
   if(S.cv==='mes')return viewCalMonth(calTabs());
   const today=todayStr(),ws=S.wk||weekStart(today),we=addDays(ws,6),days=[0,1,2,3,4,5,6].map(i=>addDays(ws,i));
-  const data=days.map(s=>({s,l:dueAll(s)}));
+  const data=days.map(s=>({s,l:calSort(dueAll(s))}));
   let tot=0,nt=0,done=0;data.forEach(x=>{x.l.forEach(t=>{nt++;tot+=t.dur||0;if(isDone(t,x.s))done++})});
   let h=head('Calendário','Arraste uma tarefa para outro dia, ou toque no ⋮')+calTabs()+weekNav(ws,we,done,nt,tot);
   const dh=(s,l)=>{const d=pd(s),mins=l.reduce((n,t)=>n+(t.dur||0),0);return '<div class="cwh"><span>'+CAL_DOW[d.getDay()]+'</span><b>'+d.getDate()+'</b>'+(l.length?'<small>'+(fmtDur(mins)||l.length)+'</small>':'')+'<button class="cadd" data-act="newon" data-date="'+s+'" aria-label="Nova tarefa em '+esc(fmtLong(s))+'">+</button></div>'};
@@ -4293,12 +4299,12 @@ function viewCalMonth(tabs){
   let cells=CAL_DOW.map(d=>'<div class="mdow">'+d+'</div>').join('');
   for(let i=0;i<lead;i++)cells+='<div class="mcell off"></div>';
   for(let d=1;d<=nd;d++){
-    const s=y+'-'+pad(m)+'-'+pad(d),l=dueAll(s),sel=s===S.selDay;
+    const s=y+'-'+pad(m)+'-'+pad(d),l=calSort(dueAll(s)),sel=s===S.selDay;
     const dots=[...new Set(l.map(t=>areaOf(t.area).color))].slice(0,4);
     cells+='<div class="mcell'+(s===today?' today':'')+(sel?' sel':'')+'" data-drop="'+s+'" data-act="day" data-date="'+s+'" role="button" tabindex="0" aria-label="'+esc(fmtLong(s))+', '+l.length+' tarefas"><b>'+d+'</b>'
       +(wide?l.slice(0,3).map(t=>calCard(t,s,true)).join('')+(l.length>3?'<small class="mmore">+'+(l.length-3)+' mais</small>':''):'<span class="dots">'+dots.map(c=>'<i style="--c:'+esc(c)+'"></i>').join('')+'</span>')+'</div>';
   }
-  const sel=dueAll(S.selDay);
+  const sel=calSort(dueAll(S.selDay));
   return head('Calendário','Arraste uma tarefa para outro dia')+tabs
    +'<div class="mwrap"><div class="card mcal"><div class="calnav" style="margin:0 0 10px"><button class="icon-btn" data-act="mo" data-d="-1" aria-label="Mês anterior">'+ICON.left+'</button><div><b>'+esc(label)+'</b></div><button class="icon-btn" data-act="mo" data-d="1" aria-label="Próximo mês">'+ICON.right+'</button></div><div class="mgrid">'+cells+'</div></div>'
    +'<div class="card calday" data-drop="'+S.selDay+'"><div class="cdh"><b>'+esc(fmtLong(S.selDay))+'</b><button class="btn ghost sm" data-act="newon" data-date="'+S.selDay+'">+ Tarefa</button></div>'
