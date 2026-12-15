@@ -1458,6 +1458,16 @@ body.dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
 /* v48 menos botões */
 .row>.icon-btn.hide-m{display:none!important}
 @media (hover:hover){.row:hover>.icon-btn.hide-m{display:grid!important}}
+/* v49 cronômetro */
+.tmr{font-variant-numeric:tabular-nums;font-size:12.5px;color:var(--muted);background:var(--surface2);padding:3px 9px;border-radius:99px;white-space:nowrap}
+.tmr.run{color:var(--accent-ink);background:var(--accent)}
+.runbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px;padding:10px 12px;border-radius:20px;background:var(--plum);color:#fff}
+.runbar .rl{font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.7;margin-right:4px}
+.rchip{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border-radius:99px;padding:4px 6px 4px 12px;min-width:0;max-width:100%}
+.rchip .rt{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer;min-width:0}.rchip .rt em{font-style:normal;opacity:.65;font-size:11px}
+.rchip .tmr{background:var(--pink,#E9A6DB);color:var(--plum)}
+.rchip .rp{border:0;background:rgba(255,255,255,.14);color:#fff;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;cursor:pointer;padding:0}
+.dgrow .tmr{font-size:15px;padding:5px 12px}
 body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
 </head><body><div class="app">
   <aside class="side" aria-label="Menu principal">
@@ -4393,6 +4403,53 @@ document.addEventListener('click',e=>{
   else{if(b.dataset.armed){trashList().forEach(t=>persist(t.id,null));render();toast('Lixeira esvaziada')}else{b.dataset.armed='1';b.textContent='Confirmar'}}
 },true);
 {const _r=render;let once=0;render=function(){if(!once&&S.ready){once=1;try{trashPurge()}catch(e){}}return _r.apply(this,arguments)}}
+/* ===== Cronômetro: o ▶ conta o tempo real, mesmo em "Aguardando" ===== */
+const tmOf=(t,s)=>t&&t.tm&&t.tm[s]||null;
+const tmMs=(t,s)=>{const x=tmOf(t,s);return x?(x.acc||0)+(x.run?Date.now()-x.run:0):0};
+const tmFmt=ms=>{const s=Math.floor(Math.max(0,ms)/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),c=s%60,p=n=>String(n).padStart(2,'0');return (h?h+':'+p(m):p(m))+':'+p(c)};
+function tmChip(t,s){const x=tmOf(t,s);if(!x)return '';return '<span class="tmr'+(x.run?' run':'')+'" data-tmr data-acc="'+(x.acc||0)+'" data-run="'+(x.run||0)+'" title="Tempo real rodando">'+tmFmt(tmMs(t,s))+'</span>'}
+function tmRunning(){const o=[];Object.entries(S.docs).forEach(([id,t])=>{if(t.kind==='task'&&t.tm)Object.keys(t.tm).forEach(s=>{if(t.tm[s].run&&!isDone(t,s)&&!(t.skip&&t.skip[s]))o.push({t:{...t,id},s})})});return o.sort((a,b)=>a.t.tm[a.s].run-b.t.tm[b.s].run)}
+const _sd=startDoing;
+startDoing=function(id,date){
+  const d=date||todayStr();_sd(id,date);const t=S.docs[id];if(!t)return;
+  const tm={...(t.tm||{})},cur=tm[d]||{acc:0};if(!cur.run){tm[d]={acc:cur.acc||0,run:Date.now()};persist(id,{...t,tm});render()}
+};
+const _st=stopDoing;
+stopDoing=function(id,date){
+  const d=date||todayStr(),t=S.docs[id];
+  if(t&&t.tm&&t.tm[d]&&t.tm[d].run){const tm={...t.tm};tm[d]={acc:(tm[d].acc||0)+Date.now()-tm[d].run,run:null};persist(id,{...t,tm})}
+  _st(id,date);
+};
+const _td=toggleDone;
+toggleDone=function(id,s,when){
+  const t=S.docs[id];
+  if(t&&!isDone(t,s)&&t.tm&&t.tm[s]&&!(s<todayStr()&&!when)){
+    const ms=tmMs(t,s),tm={...t.tm};delete tm[s];const doing={...(t.doing||{})};delete doing[s];
+    const m=Math.max(1,Math.round(ms/60000)),n={...t,tm,doing};
+    if(ms>=30000){n.spent={...(t.spent||{}),[s]:Math.min(m,1440)};n.ov={...(t.ov||{}),[s]:{...((t.ov||{})[s]||{}),dur:Math.min(m,1440)}}}
+    persist(id,n);
+  }
+  _td(id,s,when);
+};
+function doingCard(){
+  const l=doingList();
+  if(!l.length)return '<div class="card empty flowempty"><b>Nada em andamento</b>Toque no ▶ de uma tarefa para começar o cronômetro. Ele fica rodando até você concluir ou pausar.</div>';
+  return '<div class="card doingc"><h2>Fazendo agora <small>'+l.length+'</small></h2><div class="list">'+l.map(x=>{
+    const a=areaOf(x.t.area),t=S.docs[x.t.id]||x.t;
+    return '<div class="row dgrow"><div class="t" data-act="tpage" data-id="'+x.t.id+'" data-date="'+x.s+'"><b>'+esc(x.t.title)+'</b><span><i class="dot" style="--c:'+esc(a.color)+'"></i>'+esc(a.name)+(x.t.dur?' · previsto '+fmtDur(x.t.dur):'')+'</span></div>'+tmChip(t,x.s)
+     +'<button class="btn" data-act="undoing" data-id="'+x.t.id+'" data-date="'+x.s+'">Pausar</button><button class="btn primary" data-act="tog" data-id="'+x.t.id+'" data-date="'+x.s+'">Concluir</button></div>'}).join('')+'</div></div>';
+}
+const _wc=waitCard;
+waitCard=function(){
+  return _wc().replace(/(<div class="t" data-act="waitopen" data-id="([^"]+)" data-date="([^"]+)"><b>[^<]*<\/b>)/g,(m,a,id,s)=>{const t=S.docs[id];return a+(tmOf(t,s)&&tmOf(t,s).run?tmChip(t,s):'')});
+};
+const _vh=viewHoje;
+viewHoje=function(){
+  const r=tmRunning();
+  const bar=r.length?'<div class="runbar" role="status" aria-label="Cronômetros rodando"><span class="rl">Rodando</span>'+r.map(x=>{const a=areaOf(x.t.area),w=isWait(x.t,x.s);return '<div class="rchip"><i class="dot" style="--c:'+esc(a.color)+'"></i><span class="rt" data-act="tpage" data-id="'+x.t.id+'" data-date="'+x.s+'">'+esc(x.t.title)+(w?' <em>aguardando</em>':'')+'</span>'+tmChip(x.t,x.s)+'<button class="rp" data-act="undoing" data-id="'+x.t.id+'" data-date="'+x.s+'" aria-label="Pausar '+esc(x.t.title)+'" title="Pausar">'+PAUSEI+'</button></div>'}).join('')+'</div>':'';
+  return bar+_vh.apply(this,arguments);
+};
+setInterval(()=>{document.querySelectorAll('[data-tmr]').forEach(e=>{const run=+e.dataset.run;if(run)e.textContent=tmFmt((+e.dataset.acc||0)+Date.now()-run)})},1000);
 const PALETTE=['#E0607E','#4C8DF0','#9B73E6','#E0A33A','#3DB27E','#26A5B5','#8A93A6'];
 let wdSel=[],editing=null;
 const opt=(v,l,sel)=>'<option value="'+esc(v)+'"'+(sel?' selected':'')+'>'+esc(l)+'</option>';
