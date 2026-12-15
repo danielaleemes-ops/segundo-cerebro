@@ -1468,6 +1468,12 @@ body.dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
 .rchip .tmr{background:var(--pink,#E9A6DB);color:var(--plum)}
 .rchip .rp{border:0;background:rgba(255,255,255,.14);color:#fff;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;cursor:pointer;padding:0}
 .dgrow .tmr{font-size:15px;padding:5px 12px}
+/* v50 lembretes rápidos */
+.qn{padding:14px 16px;margin:0 0 12px}.qnh{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:8px}.qnh b{font-weight:500!important;font-size:14px}.qnh small{color:var(--muted);font-size:12px}
+.qnin{display:flex;gap:8px}.qnin input{flex:1;min-width:0}.qnin .btn{padding:0 14px}
+.qnl{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.qnc{display:flex;align-items:center;gap:2px;background:color-mix(in srgb,var(--gold,#E7B45C) 18%,var(--surface));border:1px solid color-mix(in srgb,var(--gold,#E7B45C) 35%,var(--line));border-radius:14px;padding:4px 4px 4px 12px;max-width:100%;font-size:13px}
+.qnc span{overflow-wrap:anywhere;margin-right:4px}.qnc button{border:0;background:none;color:var(--muted);font:inherit;font-size:12px;cursor:pointer;padding:3px 7px;border-radius:9px}.qnc button:hover{background:rgba(0,0,0,.06);color:var(--ink)}
 body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
 </head><body><div class="app">
   <aside class="side" aria-label="Menu principal">
@@ -2822,14 +2828,32 @@ document.addEventListener('click',e=>{
   }
 },true);
 /* ===== Google Agenda (só no site publicado com SC_GOOGLE) ===== */
-const GC=window.SC_GOOGLE||null;
-const gReady=()=>!!(GC&&GC.clientId&&!/COLE/i.test(GC.clientId));
+const gFb=()=>!!(window.firebase&&firebase.auth&&firebase.apps&&firebase.apps.length);
+const GC=window.SC_GOOGLE||(window.firebase?{}:null);
+const gReady=()=>gFb()||!!(GC&&GC.clientId&&!/COLE/i.test(GC.clientId));
 const G={tok:null,exp:0,ev:[],err:'',loading:false,loaded:false};
 try{const s=JSON.parse(sessionStorage.getItem('sc_gtok')||'null');if(s&&s.exp>Date.now()){G.tok=s.tok;G.exp=s.exp}}catch(e){}
 const gOn=()=>!!(G.tok&&G.exp>Date.now());
 function gConnect(){
   if(!GC){toast('Disponível apenas no site publicado');return}
   if(!gReady()){toast('Falta colocar o ID do cliente Google (veja o passo a passo)');return}
+  if(gFb()){
+    const prov=new firebase.auth.GoogleAuthProvider();prov.addScope('https://www.googleapis.com/auth/calendar.events');
+    const au=firebase.auth(),u=au.currentUser;
+    const run=u?u.reauthenticateWithPopup(prov):au.signInWithPopup(prov);
+    run.then(r=>{
+      const tok=r&&r.credential&&r.credential.accessToken;
+      if(!tok){G.err='O Google não liberou o acesso à agenda. Tente de novo e marque a permissão de calendário.';render();return}
+      G.tok=tok;G.exp=Date.now()+55*60*1000;G.err='';
+      try{sessionStorage.setItem('sc_gtok',JSON.stringify({tok:G.tok,exp:G.exp}));localStorage.setItem('sc_g','1')}catch(e){}
+      gRefresh(true);toast('Google Agenda conectado');
+    }).catch(e=>{
+      const c=e&&e.code||'';
+      G.err=c==='auth/popup-blocked'?'O Safari bloqueou a janela do Google. Permita pop-ups para este site e toque de novo.':c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request'?'A janela do Google foi fechada antes de terminar.':'Não foi possível conectar ('+(c||e.message||'erro')+')';
+      render();
+    });
+    return;
+  }
   if(!window.google||!google.accounts||!google.accounts.oauth2){toast('O Google ainda está carregando. Tente de novo.');return}
   const c=google.accounts.oauth2.initTokenClient({client_id:GC.clientId,scope:'https://www.googleapis.com/auth/calendar.events',
     callback:r=>{
@@ -2852,7 +2876,7 @@ async function gApi(method,path,body){
   if(r.status===401){G.tok=null;G.exp=0;throw new Error('A conexão expirou. Conecte de novo.')}
   if(r.status===204)return {};
   const j=await r.json().catch(()=>({}));
-  if(!r.ok)throw new Error((j.error&&j.error.message)||('Erro '+r.status));
+  if(!r.ok){const m=(j.error&&j.error.message)||('Erro '+r.status);if(/has not been used|is disabled|accessNotConfigured/i.test(m+JSON.stringify(j.error||'')))throw new Error('Falta ligar a Google Calendar API no seu projeto Google (um clique, veja as instruções).');throw new Error(m)}
   return j;
 }
 function gParse(e){
@@ -4383,7 +4407,7 @@ function remove(id){
   if(d&&d.kind!=='trash'){persist(newId('trash'),{kind:'trash',orig:id,item:d,at:Date.now()})}
   delete S.docs[id];persist(id,null);delete S.docs[id];render();
 }
-function trashKind(d){return {task:'Tarefa/rotina',goal:'Meta',fin:'Lançamento',fincard:'Cartão',journal:'Registro',prayer:'Pedido',sttheme:'Tema de estudo',note:'Nota',area:'Área'}[d.kind]||'Item'}
+function trashKind(d){return {task:'Tarefa/rotina',goal:'Meta',fin:'Lançamento',fincard:'Cartão',journal:'Registro',prayer:'Pedido',sttheme:'Tema de estudo',note:'Nota',quick:'Lembrete',area:'Área'}[d.kind]||'Item'}
 function trashTitle(d){return d.title||d.name||d.text||d.theme||d.body&&String(d.body).slice(0,40)||'(sem título)'}
 function trashList(){return byKind('trash').sort((a,b)=>b.at-a.at)}
 function trashPurge(){const lim=Date.now()-TRASH_DAYS*864e5;trashList().forEach(t=>{if(t.at<lim)persist(t.id,null)})}
@@ -4450,6 +4474,34 @@ viewHoje=function(){
   return bar+_vh.apply(this,arguments);
 };
 setInterval(()=>{document.querySelectorAll('[data-tmr]').forEach(e=>{const run=+e.dataset.run;if(run)e.textContent=tmFmt((+e.dataset.acc||0)+Date.now()-run)})},1000);
+/* ===== Lembretes rápidos: anote antes de virar tarefa ===== */
+
+function quickList(){return byKind('quick').sort((a,b)=>(b.at||0)-(a.at||0))}
+function quickBox(){
+  const l=quickList();
+  return '<div class="card qn"><div class="qnh"><b>Lembretes rápidos</b>'+(l.length?'<small>'+l.length+'</small>':'')+'</div>'
+   +'<div class="qnin"><input id="qn-in" autocomplete="off" enterkeyhint="done" maxlength="200" placeholder="Anote agora, organize depois…"><button class="btn primary" data-act="qnadd" aria-label="Adicionar lembrete">'+ICON.plus+'</button></div>'
+   +(l.length?'<div class="qnl">'+l.map(q=>'<div class="qnc"><span>'+esc(q.text)+'</span><button data-act="qn2task" data-id="'+q.id+'" title="Virar tarefa" aria-label="Virar tarefa: '+esc(q.text)+'">→ tarefa</button><button data-act="qndel" data-id="'+q.id+'" aria-label="Apagar lembrete" title="Apagar">×</button></div>').join('')+'</div>':'')+'</div>';
+}
+const _vh2=viewHoje;
+viewHoje=function(){
+  const r=_vh2.apply(this,arguments),i=r.indexOf('<div class="flow"');
+  return i<0?quickBox()+r:r.slice(0,i)+quickBox()+r.slice(i);
+};
+function qnAdd(){
+  const el=$('#qn-in');if(!el)return;const x=el.value.trim();if(!x)return;
+  persist(newId('quick'),{kind:'quick',text:x,at:Date.now()});render();
+  const n=$('#qn-in');if(n)n.focus();
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('[data-act="qnadd"],[data-act="qn2task"],[data-act="qndel"]');if(!b)return;
+  e.stopPropagation();e.stopImmediatePropagation();
+  const a=b.dataset.act;
+  if(a==='qnadd')qnAdd();
+  else if(a==='qndel'){remove(b.dataset.id);toast('Lembrete apagado (está na Lixeira)')}
+  else{const q=S.docs[b.dataset.id];if(!q)return;const tx=q.text;remove(b.dataset.id);openTask(null,{title:tx})}
+},true);
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='qn-in'){e.preventDefault();qnAdd()}});
 const PALETTE=['#E0607E','#4C8DF0','#9B73E6','#E0A33A','#3DB27E','#26A5B5','#8A93A6'];
 let wdSel=[],editing=null;
 const opt=(v,l,sel)=>'<option value="'+esc(v)+'"'+(sel?' selected':'')+'>'+esc(l)+'</option>';
