@@ -1455,6 +1455,9 @@ body.dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
 .trashl{padding:8px 14px}.trow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.trow:last-child{border:0}
 .trow .t b{display:block;font-weight:500!important;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.trow .t span{font-size:12px;color:var(--muted)}
 .trow .chx{border:0;background:none;color:var(--muted);font-size:18px;cursor:pointer;padding:4px 8px;border-radius:8px;font:inherit}
+/* v48 menos botões */
+.row>.icon-btn.hide-m{display:none!important}
+@media (hover:hover){.row:hover>.icon-btn.hide-m{display:grid!important}}
 body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
 </head><body><div class="app">
   <aside class="side" aria-label="Menu principal">
@@ -1784,7 +1787,7 @@ const ICON={
   up:sv('<path d="M5.5 14.5L12 8l6.5 6.5"/>'),
   down:sv('<path d="M5.5 9.5L12 16l6.5-6.5"/>')
 };
-const NAV=[['hoje','Hoje'],['dia','Meu dia'],['calendario','Calendário'],['rotinas','Rotinas'],['metas','Metas'],['revisoes','Revisões'],['biblia','Bíblia'],['financas','Finanças']];
+const NAV=[['hoje','Hoje'],['dia','Meu dia'],['calendario','Semana'],['rotinas','Rotinas'],['metas','Metas'],['revisoes','Revisões'],['biblia','Bíblia'],['financas','Finanças']];
 
 function taskRow0(t,date,late,star,num,mv){
   const a=areaOf(t.area),d=isDone(t,date);
@@ -1956,11 +1959,7 @@ function viewDia(){
   h+='<div class="card plum"><h2>As 24 horas <small>acordada das '+esc(fmtClock(D.wake))+' às '+esc(fmtClock(D.sleep))+'</small></h2>'+bar
    +'<p class="status" style="margin:12px 0 0">Você tem '+(fmtDur(D.left)||'0 min')+' acordada hoje.'+(D.napPlan?' (já descontei '+fmtDur(D.napPlan)+' de sono planejado)':'')+' As pendências pedem '+(fmtDur(D.need)||'0 min')+', então '+slackTxt+'.'+(noDur?' '+noDur+(noDur===1?' tarefa está sem duração':' tarefas estão sem duração')+'; coloque o tempo para a conta ficar mais certa.':'')+'</p></div>';
   h+=gCard(today);
-  h+=doneCard(dnT,D.due.length);
-  h+='<div class="card"><h2>O que cabe no resto do dia <small>estimativa em sequência</small></h2><div class="list">'+(seq||'<div class="empty"><b>Nada pendente</b>Aproveite o tempo livre.</div>')+'</div></div>';
   h+=histCard();
-  h+='<div class="card tip"><div class="eyebrow">Conselho de hoje</div><b>'+esc(tip[0])+'</b><p>'+esc(tip[1])+'</p></div>';
-  h+='<div class="card"><h2>Como priorizar</h2><div class="list">'+ADVICE.map(a=>'<div class="row"><div class="t"><b>'+esc(a[0])+'</b><span style="display:block">'+esc(a[1])+'</span></div></div>').join('')+'</div></div>';
   return h;
 }
 function head(title,sub,btn){
@@ -2075,7 +2074,7 @@ function render(){
   document.querySelectorAll('.bn,.pn').forEach(n=>n.textContent=pf.name||'Meu espaço');document.querySelectorAll('.av').forEach(n=>n.textContent=(pf.name||'M').trim().charAt(0).toUpperCase());
   const item=(k,l,on,tx)=>'<button data-act="go" data-r="'+k+'"'+(on?' aria-current="page"':'')+'>'+(tx?ICON[k]+'<span>'+l+'</span>':'<span class="ni ni-'+k+'">'+ICON[k]+'</span><span class="nl">'+l+'</span>')+'</button>';
   $('#nav').innerHTML=orderedNav().map(([k,l])=>item(k,l,S.route===k,false)).join('');
-  const BOT=['hoje','dia','metas','biblia','financas'],lbl=Object.fromEntries(NAV);
+  const BOT=['hoje','calendario','metas','biblia','financas'],lbl=Object.fromEntries(NAV);
   $('#bottom').innerHTML=BOT.map(k=>item(k,lbl[k],S.route===k,true)).join('')+'<button data-act="more"'+(BOT.includes(S.route)?'':' aria-current="page"')+'>'+ICON.mais+'<span>Mais</span></button>';
   const as=areas();
   const cnt=id=>{const td=todayStr();return allTasks().filter(t=>!t.archived&&(id==='all'||t.area===id)&&((occursOn(t,td)&&!isDone(t,td)&&!isWait(t,td))||lateDates(t,td).some(s=>!isWait(t,s)))).length},cb=n=>n?'<span class="cnt">'+n+'</span>':'',ign=S.route==='dia'||S.route==='calendario';
@@ -3411,7 +3410,7 @@ document.addEventListener('click',e=>{
   else{S.areasFold=!AREASFOLD();try{localStorage.setItem('sc.areasfold',S.areasFold?'1':'0')}catch(_){}render()}
 },true);
 /* ---- menu expansível ---- */
-const NAVCORE=['hoje','dia','atrasadas','calendario'];
+const NAVCORE=['hoje','calendario','atrasadas'];
 function NAVOPEN(){if(S.navOpen===undefined){try{S.navOpen=localStorage.getItem('sc.navmore')==='1'}catch(e){S.navOpen=false}}return S.navOpen}
 function AREASFOLD(){if(S.areasFold===undefined){try{S.areasFold=localStorage.getItem('sc.areasfold')==='1'}catch(e){S.areasFold=false}}return S.areasFold}
 const _render0=render;
@@ -4280,7 +4279,7 @@ function viewCal(){
   const today=todayStr(),ws=S.wk||weekStart(today),we=addDays(ws,6),days=[0,1,2,3,4,5,6].map(i=>addDays(ws,i));
   const data=days.map(s=>({s,l:calSort(dueAll(s))}));
   let tot=0,nt=0,done=0;data.forEach(x=>{x.l.forEach(t=>{nt++;tot+=t.dur||0;if(isDone(t,x.s))done++})});
-  let h=head('Calendário','Arraste uma tarefa para outro dia, ou toque no ⋮')+calTabs()+weekNav(ws,we,done,nt,tot);
+  let h=head('Semana','Arraste uma tarefa para outro dia, ou toque no ⋮','<div style="display:flex;gap:8px"><button class="btn ghost" data-act="go" data-r="rotinas">Rotinas</button><button class="btn primary" data-act="new">'+ICON.plus+'Nova tarefa</button></div>')+calTabs()+weekNav(ws,we,done,nt,tot);
   const dh=(s,l)=>{const d=pd(s),mins=l.reduce((n,t)=>n+(t.dur||0),0);return '<div class="cwh"><span>'+CAL_DOW[d.getDay()]+'</span><b>'+d.getDate()+'</b>'+(l.length?'<small>'+(fmtDur(mins)||l.length)+'</small>':'')+'<button class="cadd" data-act="newon" data-date="'+s+'" aria-label="Nova tarefa em '+esc(fmtLong(s))+'">+</button></div>'};
   if(!calWide()){
     const sel=days.includes(S.selDay)?S.selDay:(days.includes(today)?today:days[0]);S.selDay=sel;
@@ -4311,7 +4310,7 @@ function viewCalMonth(tabs){
       +(wide?l.slice(0,3).map(t=>calCard(t,s,true)).join('')+(l.length>3?'<small class="mmore">+'+(l.length-3)+' mais</small>':''):'<span class="dots">'+dots.map(c=>'<i style="--c:'+esc(c)+'"></i>').join('')+'</span>')+'</div>';
   }
   const sel=calSort(dueAll(S.selDay));
-  return head('Calendário','Arraste uma tarefa para outro dia')+tabs
+  return head('Semana','Arraste uma tarefa para outro dia','<div style="display:flex;gap:8px"><button class="btn ghost" data-act="go" data-r="rotinas">Rotinas</button><button class="btn primary" data-act="new">'+ICON.plus+'Nova tarefa</button></div>')+tabs
    +'<div class="mwrap"><div class="card mcal"><div class="calnav" style="margin:0 0 10px"><button class="icon-btn" data-act="mo" data-d="-1" aria-label="Mês anterior">'+ICON.left+'</button><div><b>'+esc(label)+'</b></div><button class="icon-btn" data-act="mo" data-d="1" aria-label="Próximo mês">'+ICON.right+'</button></div><div class="mgrid">'+cells+'</div></div>'
    +'<div class="card calday" data-drop="'+S.selDay+'"><div class="cdh"><b>'+esc(fmtLong(S.selDay))+'</b><button class="btn ghost sm" data-act="newon" data-date="'+S.selDay+'">+ Tarefa</button></div>'
    +(sel.length?(S.cg==='area'?calGroups(sel,S.selDay):sel.map(t=>calCard(t,S.selDay)).join('')):'<div class="empty"><b>Dia livre</b>Nada neste dia.</div>')+calGoogle(S.selDay)+'</div></div>';
@@ -4621,7 +4620,7 @@ document.addEventListener('click',e=>{
     case 'timer':if(tmr)tmr=null;else{tmr={end:Date.now()+120000};toast('Dois minutos. Só comece.')}render();break;
     case 'review':openReview(id);break;
     case 'savereview':saveReview();break;
-    case 'more':openModal('<h2>Mais</h2><div class="nav">'+['busca','atrasadas','calendario','rotinas','revisoes'].map(k=>'<button data-act="go" data-r="'+k+'">'+ICON[k]+(Object.fromEntries(NAV)[k])+'</button>').join('')+'</div><div class="actions"><button class="btn" data-act="close">Fechar</button></div>');break;
+    case 'more':openModal('<h2>Mais</h2><div class="nav">'+['busca','atrasadas','dia','rotinas','revisoes'].map(k=>'<button data-act="go" data-r="'+k+'">'+ICON[k]+(Object.fromEntries(NAV)[k])+'</button>').join('')+'</div><div class="actions"><button class="btn" data-act="close">Fechar</button></div>');break;
     case 'bbook':S.bk=S.bk===Number(b.dataset.i)?-1:Number(b.dataset.i);render();break;
     case 'bch':{const bi=Number(b.dataset.b),ci=Number(b.dataset.c);toggleChapter(bi,ci);if(b.dataset.then)toast(BOOKS[bi][0]+' '+ci+' lido');break}
     case 'ball':markBook(Number(b.dataset.b));break;
