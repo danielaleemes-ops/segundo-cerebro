@@ -3185,7 +3185,9 @@ function waitResume(){
 function waitList(){
   const out=[];
   tasks().forEach(t=>Object.keys(t.wt||{}).forEach(s=>{if(!isDone(t,s))out.push({t:eff(t,s),s,w:t.wt[s]})}));
-  const today=todayStr();
+  const g={};
+  out.sort((a,b)=>(a.w.follow||'9999').localeCompare(b.w.follow||'9999')||a.s.localeCompare(b.s)).forEach(x=>{const k=x.t.id;if(g[k])g[k].more++;else{x.more=0;g[k]=x}});
+  out.length=0;Object.values(g).forEach(x=>out.push(x));
   return out.sort((a,b)=>(a.w.follow||'9999').localeCompare(b.w.follow||'9999')||(a.w.since||'').localeCompare(b.w.since||''));
 }
 function waitUrg(f,today){
@@ -3208,7 +3210,7 @@ function waitCard(){
   const rows=l.map(x=>{
     const a=areaOf(x.t.area),days=dayDiff(x.w.since||today,today),u=waitUrg(x.w.follow,today);
     const row='<div class="row wrow u-'+u[0]+'"><button class="check" style="--c:'+esc(a.color)+'" role="checkbox" aria-checked="false" aria-label="Retorno chegou: concluir '+esc(x.t.title)+'" title="Retorno chegou: concluir" data-act="tog" data-id="'+x.t.id+'" data-date="'+x.s+'">'+ICON.check+'</button>'
-     +'<div class="t" data-act="waitopen" data-id="'+x.t.id+'" data-date="'+x.s+'"><b>'+esc(x.t.title)+'</b><span><i class="dot" style="--c:'+esc(a.color)+'"></i>'+(x.w.who?'de '+esc(x.w.who)+' · ':'')+(days>0?'há '+days+(days===1?' dia':' dias'):'desde hoje')+'</span></div>'
+     +'<div class="t" data-act="waitopen" data-id="'+x.t.id+'" data-date="'+x.s+'"><b>'+esc(x.t.title)+'</b><span><i class="dot" style="--c:'+esc(a.color)+'"></i>'+(x.w.who?'de '+esc(x.w.who)+' · ':'')+(x.more?'repete em +'+x.more+(x.more===1?' data':' datas')+' · ':'')+(days>0?'há '+days+(days===1?' dia':' dias'):'desde hoje')+'</span></div>'
      +'<span class="wdate u-'+u[0]+'">'+esc(u[1])+'</span></div>';
     return swipeWrap(row,x.t.id,x.s,true)}).join('');
   return '<div class="card waitc"><h2>Aguardando retorno <small>'+(nT?'<b class="wnow">'+nT+' para cobrar hoje</b> · ':'')+all.length+' no total</small></h2>'+seg+'<div class="list">'+(rows||'<div class="empty"><b>Nada nesse filtro</b></div>')+'</div><p class="swhint">Deslize uma linha para o lado: <b>Hoje</b> cobra hoje · <b>Excluir</b> remove.</p></div>';
@@ -3290,7 +3292,7 @@ function swToday(id,date){
 function swDel(id,date){
   const t=S.docs[id];if(!t)return;
   if(t.freq==='once'){remove(id);toast('Tarefa excluída');}
-  else if(t.wt&&t.wt[date]){const wt={...t.wt};delete wt[date];save(id,{...t,wt,skip:{...(t.skip||{}),[date]:true}});toast('Removida do aguardando e de '+date.slice(8)+'/'+date.slice(5,7)+'. A rotina continua nos outros dias.');}
+  else if(t.wt&&t.wt[date]){const wt={...t.wt},sk={...(t.skip||{})};Object.keys(wt).forEach(d=>{if(!isDone(t,d))sk[d]=true});save(id,{...t,wt:{},skip:sk});toast('Removida do aguardando. A rotina continua nos outros dias.');}
   else{const sk={...(t.skip||{}),[date]:true};save(id,{...t,skip:sk});toast('Removida só de '+date.slice(8)+'/'+date.slice(5,7)+'. A rotina continua nos outros dias.');}
 }
 (function(){
