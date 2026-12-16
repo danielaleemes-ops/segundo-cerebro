@@ -1475,6 +1475,21 @@ body.dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
 .qnc{display:flex;align-items:center;gap:2px;background:color-mix(in srgb,var(--gold,#E7B45C) 18%,var(--surface));border:1px solid color-mix(in srgb,var(--gold,#E7B45C) 35%,var(--line));border-radius:14px;padding:4px 4px 4px 12px;max-width:100%;font-size:13px}
 .qnc span{overflow-wrap:anywhere;margin-right:4px}.qnc button{border:0;background:none;color:var(--muted);font:inherit;font-size:12px;cursor:pointer;padding:3px 7px;border-radius:9px}.qnc button:hover{background:rgba(0,0,0,.06);color:var(--ink)}
 .gcals{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.gcal{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);color:inherit;font:inherit;font-size:12.5px;padding:5px 11px;border-radius:99px;cursor:pointer}.gcal i{width:9px;height:9px;border-radius:50%;background:var(--c)}.gcal.off{opacity:.45}.gcal.off i{background:transparent;border:1.5px solid var(--c)}
+/* v51 google agenda */
+.gc2{padding:16px 16px 12px}.gc2h{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:10px}.gc2h h2{margin:0;font-size:16px}.gc2h span{font-size:12px;color:var(--muted)}
+.gc2a{display:flex;gap:4px}.gib{border:0;background:var(--surface2);color:var(--muted);width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:15px;padding:0;display:grid;place-items:center}.gib:hover{color:var(--ink)}
+.gnx{display:flex;flex-direction:column;gap:1px;padding:9px 12px;border-radius:14px;background:color-mix(in srgb,var(--accent) 12%,var(--surface));margin-bottom:10px}.gnx span{font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}.gnx b{font-weight:500!important;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gag{margin:0 0 10px}.gag summary{cursor:pointer;font-size:12.5px;color:var(--muted);list-style:none;display:flex;align-items:center;gap:6px}.gag summary::-webkit-details-marker{display:none}.gag summary::after{content:"▾";font-size:10px}.gag[open] summary::after{content:"▴"}.gag summary em{font-style:normal;opacity:.75}
+.gag .gcals{margin:8px 0 0}.gag .gcal{font-size:11.5px;padding:3px 9px}
+.glist{display:flex;flex-direction:column;gap:2px}
+.gr{display:grid;grid-template-columns:48px minmax(0,1fr);gap:10px;align-items:center;padding:8px 6px 8px 10px;border-radius:12px;color:inherit;text-decoration:none;position:relative}
+.gr::before{content:"";position:absolute;left:0;top:9px;bottom:9px;width:3px;border-radius:3px;background:var(--c)}
+a.gr:hover{background:var(--surface2)}
+.gr .gt{display:flex;flex-direction:column;line-height:1.15}.gr .gt b{font-weight:500!important;font-size:13px;font-variant-numeric:tabular-nums}.gr .gt small{font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+.gr .gb{display:flex;flex-direction:column;min-width:0}.gr .gb b{font-weight:400!important;font-size:13.5px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.gr .gb small{font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gempty{font-size:13px;color:var(--muted);padding:6px 2px}
+.gfoot{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px}.gfoot .lk{border:0;background:none;color:var(--muted);font:inherit;font-size:12px;cursor:pointer;padding:4px 0;text-decoration:underline;text-underline-offset:3px}
+.gas-steps{padding-left:20px;margin:0 0 14px;display:flex;flex-direction:column;gap:9px;font-size:13.5px;line-height:1.45}.gas-steps .btn{padding:4px 12px;min-height:0;font-size:12.5px;margin-right:4px}
 body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
 </head><body><div class="app">
   <aside class="side" aria-label="Menu principal">
@@ -1566,13 +1581,12 @@ function prevOcc(t,from,max){
   return null;
 }
 function lateDates(t,today){
-  if(t.freq==='daily'&&!t.keepLate)return [];
-  const once=t.freq==='once';
-  const back=once?365:(t.keepLate?21:30);
+  const once=t.freq==='once',dly=t.freq==='daily';
+  const back=once?365:(dly?(t.keepLate?7:1):(t.keepLate?21:30));
   const out=[];
   for(let i=1;i<=back;i++){const s=addDays(today,-i);if(occursOn(t,s)&&!(t.done&&t.done[s]))out.push(s)}
   if(once)return out;
-  return t.keepLate?out.slice(0,7):out.slice(0,1);
+  return dly?out:(t.keepLate?out.slice(0,7):out.slice(0,1));
 }
 function recurText(t){
   const n=Math.max(1,t.interval||1);
@@ -2831,12 +2845,13 @@ document.addEventListener('click',e=>{
 /* ===== Google Agenda (só no site publicado com SC_GOOGLE) ===== */
 const gFb=()=>!!(window.firebase&&firebase.auth&&firebase.apps&&firebase.apps.length);
 const GC=window.SC_GOOGLE||(window.firebase?{}:null);
-const gReady=()=>gFb()||!!(GC&&GC.clientId&&!/COLE/i.test(GC.clientId));
+const gReady=()=>!!gasCfg()||gFb()||!!(GC&&GC.clientId&&!/COLE/i.test(GC.clientId));
 const G={cals:[],tok:null,exp:0,ev:[],err:'',loading:false,loaded:false};
 try{const s=JSON.parse(localStorage.getItem('sc_gtok')||'null');if(s&&s.exp>Date.now()){G.tok=s.tok;G.exp=s.exp}}catch(e){}
 try{const c=JSON.parse(localStorage.getItem('sc_gev')||'null');if(c&&c.ev){G.ev=c.ev;G.cals=c.cals||[];G.cachedAt=c.at}}catch(e){}
-const gOn=()=>!!(G.tok&&G.exp>Date.now());
+const gOn=()=>!!(gasCfg()||(G.tok&&G.exp>Date.now()));
 function gConnect(){
+  if(gasCfg()){gRefresh(true);return}
   if(!GC){toast('Disponível apenas no site publicado');return}
   if(!gReady()){toast('Falta colocar o ID do cliente Google (veja o passo a passo)');return}
   if(gFb()){
@@ -2867,13 +2882,23 @@ function gConnect(){
   c.requestAccessToken({prompt:G.tok?'':'consent'});
 }
 function gDisconnect(){
+  if(gasCfg()){persist('gascfg',null);delete S.docs.gascfg}
   try{if(G.tok&&window.google)google.accounts.oauth2.revoke(G.tok,()=>{})}catch(e){}
   G.tok=null;G.exp=0;G.ev=[];G.loaded=false;
   try{localStorage.removeItem('sc_gtok');localStorage.removeItem('sc_gev');localStorage.removeItem('sc_g')}catch(e){}
   G.cals=[];
   render();toast('Google Agenda desconectado');
 }
+function gasCfg(){const d=typeof S!=='undefined'&&S.docs&&S.docs.gascfg;return d&&d.gas&&d.gas.url&&d.gas.key?d.gas:null}
 async function gApi(method,path,body){
+  const gc=gasCfg();
+  if(gc){
+    let r;try{r=await fetch(gc.url,{method:'POST',redirect:'follow',body:JSON.stringify({key:gc.key,method,path,body:body||null})})}catch(e){throw new Error('Não consegui falar com o seu Apps Script. Confira o endereço e a internet.')}
+    const j=await r.json().catch(()=>null);
+    if(!j)throw new Error('Resposta inesperada do Apps Script. Na implantação, “Quem pode acessar” precisa ser “Qualquer pessoa”.');
+    if(j.error)throw new Error(j.error);
+    return j.body?JSON.parse(j.body):{};
+  }
   if(!gOn())throw new Error('Conecte o Google Agenda de novo');
   const r=await fetch('https://www.googleapis.com/calendar/v3/'+path,{method,headers:{'Authorization':'Bearer '+G.tok,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});
   if(r.status===401){G.tok=null;G.exp=0;throw new Error('A conexão expirou. Conecte de novo.')}
@@ -3465,7 +3490,7 @@ function viewHoje(){
   box.querySelectorAll('.hr>.card').forEach(c=>{const h=(c.querySelector('h2')||{}).textContent||'';if(/^(Lembretes|Oração)/.test(h))R+=c.outerHTML;else if(/^Semana/.test(h))R+='<details class="card weekd"><summary>'+h+'</summary>'+c.innerHTML.replace(/^<h2>.*?<\/h2>/,'')+'</details>'});
   R+=(typeof studyRemindCard==='function'?studyRemindCard():'');
   R+=sleepCard(true);
-  {const gc=gCard(todayStr());if(gc){const b=document.createElement('div');b.innerHTML=gc;const c=b.firstElementChild,h=c.querySelector('h2');if(c.querySelector('[data-act=gconnect]')||/Quase/.test(c.textContent)){R+='<details class="card weekd"><summary>'+(h?h.textContent:'Google Agenda')+'</summary>'+c.innerHTML.replace(/^<h2>.*?<\/h2>/,'')+'</details>'}else R+=gc}}
+  {const gc=gCard(todayStr());if(gc){const b=document.createElement('div');b.innerHTML=gc;const c=b.firstElementChild,h=c.querySelector('h2');if(c.querySelector('[data-act=gasopen]')||c.querySelector('[data-act=gconnect]')||/Quase/.test(c.textContent)){const hh=c.querySelector('.gc2h');if(hh)hh.remove();R+='<details class="card weekd"><summary>'+(h?h.textContent:'Google Agenda')+'</summary>'+c.innerHTML.replace(/^<h2>.*?<\/h2>/,'')+'</details>'}else R+=gc}}
   const hero=q('.hero'),stats=q('.stats');
   return hero+stats+flowTabs({todo:todoL.length,doing:dl.length,wait:wl.length,done:dn.length+doneLateToday().length})+'<div class="hgrid"><div class="hl">'+P+'</div><div class="hr">'+R+'</div></div>';
 }
@@ -4539,6 +4564,82 @@ document.addEventListener('click',e=>{
   else{const q=S.docs[b.dataset.id];if(!q)return;const tx=q.text;remove(b.dataset.id);openTask(null,{title:tx})}
 },true);
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='qn-in'){e.preventDefault();qnAdd()}});
+/* ===== Google Agenda: conexão permanente via Apps Script + novo visual ===== */
+function gasScript(key){return `const CHAVE='${key}';
+function autorizar(){CalendarApp.getDefaultCalendar();}
+function out(o){return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);}
+function qs(s){const o={};(s||'').split('&').forEach(function(p){if(!p)return;var i=p.indexOf('=');var k=decodeURIComponent(i<0?p:p.slice(0,i));var v=i<0?'':decodeURIComponent(p.slice(i+1));if(v==='true')v=true;else if(v==='false')v=false;o[k]=v;});return o;}
+function doGet(){return out({ok:true});}
+function doPost(e){
+  try{
+    var r=JSON.parse(e.postData.contents);
+    if(r.key!==CHAVE)return out({error:'Chave incorreta'});
+    var pq=r.path.split('?'),seg=pq[0].split('/').map(decodeURIComponent),m=r.method,b=r.body,res={};
+    if(seg[0]==='users'&&seg[2]==='calendarList')res=Calendar.CalendarList.list(qs(pq[1]));
+    else if(seg[0]==='calendars'&&seg[2]==='events'){
+      var cal=seg[1];
+      if(m==='GET'&&seg.length===3)res=Calendar.Events.list(cal,qs(pq[1]));
+      else if(m==='POST'&&seg.length===3)res=Calendar.Events.insert(b,cal);
+      else if(m==='PATCH')res=Calendar.Events.patch(b,cal,seg[3]);
+      else if(m==='DELETE'){Calendar.Events.remove(cal,seg[3]);res={};}
+    }else return out({error:'Caminho não suportado'});
+    return out({status:200,body:JSON.stringify(res)});
+  }catch(err){return out({error:String(err&&err.message||err)});}
+}`}
+function gasKey(){const c=gasCfg();if(c)return c.key;if(!G.gasKey){const a=new Uint8Array(18);(window.crypto||{getRandomValues:x=>x.forEach((_,i)=>x[i]=Math.random()*256)}).getRandomValues(a);G.gasKey=Array.from(a,x=>x.toString(36).padStart(2,'0')).join('').slice(0,28)}return G.gasKey}
+function openGas(){
+  const key=gasKey(),c=gasCfg();
+  openModal('<h2>Conexão permanente com o Google Agenda</h2><p class="status" style="margin:-4px 0 12px">Feita uma vez só. Depois disso ela não cai mais e mostra todas as agendas, inclusive as compartilhadas com você.</p>'
+   +'<ol class="gas-steps"><li>Abra <b>script.google.com</b> (com a mesma conta do Google), toque em <b>Novo projeto</b> e apague o código que vier.</li>'
+   +'<li><button class="btn" data-act="gascopy">Copiar código</button> e cole no editor. Toque em salvar.</li>'
+   +'<li>No menu da esquerda, em <b>Serviços (+)</b>, escolha <b>Google Calendar API</b> e toque em Adicionar.</li>'
+   +'<li>No topo, escolha a função <b>autorizar</b> e toque em <b>Executar</b>. Aceite as permissões (se aparecer “app não verificado”, toque em Avançado e depois em Acessar).</li>'
+   +'<li><b>Implantar &gt; Nova implantação &gt; App da Web</b>. Em “Executar como” deixe <b>Eu</b>, em “Quem pode acessar” escolha <b>Qualquer pessoa</b> e implante.</li>'
+   +'<li>Copie o <b>URL do app da Web</b> e cole aqui:</li></ol>'
+   +'<div class="field"><label for="gas-url">URL do app da Web</label><input id="gas-url" inputmode="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec" value="'+esc(c?c.url:'')+'"></div>'
+   +'<div class="actions"><button class="btn" data-act="close">Cancelar</button><button class="btn primary" data-act="gassave">Conectar</button></div>');
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('[data-act="gasopen"],[data-act="gascopy"],[data-act="gassave"]');if(!b)return;
+  e.stopPropagation();e.stopImmediatePropagation();
+  const a=b.dataset.act;
+  if(a==='gasopen')openGas();
+  else if(a==='gascopy'){const t=gasScript(gasKey());try{navigator.clipboard.writeText(t).then(()=>toast('Código copiado')).catch(()=>{prompt0(t)})}catch(x){prompt0(t)}}
+  else{
+    const u=($('#gas-url').value||'').trim();
+    if(!/^https:\/\/script\.google\.com\/macros\/s\/[^\s]+\/exec$/.test(u)){toast('Cole o URL que termina em /exec');return}
+    persist('gascfg',{kind:'meta',gas:{url:u,key:gasKey()}});G.err='';G.loaded=false;closeModal();toast('Conectando…');gRefresh(true);
+  }
+},true);
+function prompt0(t){const ta=document.createElement('textarea');ta.value=t;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('Código copiado')}catch(e){toast('Não consegui copiar; selecione o código manualmente')}ta.remove()}
+/* ---- visual novo ---- */
+function gEvRow(e){
+  const t=e.allDay?'<span class="gt"><b>dia</b><small>todo</small></span>':'<span class="gt"><b>'+esc(e.start)+'</b>'+(e.end?'<small>'+esc(e.end)+'</small>':'')+'</span>';
+  const inner=t+'<span class="gb"><b>'+esc(e.title)+'</b>'+(e.cal&&!e.calPrimary?'<small>'+esc(e.cal)+'</small>':'')+'</span>';
+  const st=' style="--c:'+esc(e.calColor||'var(--accent)')+'"';
+  return e.link?'<a class="gr" href="'+esc(e.link)+'" target="_blank" rel="noopener"'+st+'>'+inner+'</a>':'<div class="gr"'+st+'>'+inner+'</div>';
+}
+function gBell(){try{if(window.Notification&&Notification.permission==='default')return '<button class="gib" data-act="gnotify" title="Ativar avisos no aparelho" aria-label="Ativar avisos no aparelho">🔔</button>'}catch(e){}return ''}
+function gCard(date){
+  if(!GC)return '';
+  const d=date||todayStr();
+  if(!gReady())return '<div class="card gc2"><div class="gc2h"><div><h2>Google Agenda</h2></div></div><p class="status">Conecte para ver seus compromissos aqui.</p><div class="gfoot"><button class="btn primary" data-act="gasopen">Conectar</button></div></div>';
+  if(!gOn()){
+    const had=(()=>{try{return localStorage.getItem('sc_g')==='1'}catch(e){return false}})(),l=gEventsOn(d);
+    return '<div class="card gc2"><div class="gc2h"><div><h2>Google Agenda</h2><span>'+(had?'desconectado':'não conectado')+'</span></div></div>'
+     +'<p class="status">'+esc(G.err||'Conecte uma vez e veja todas as suas agendas aqui, sem cair.')+'</p>'
+     +(l.length?'<div class="glist">'+l.map(gEvRow).join('')+'</div>':'')
+     +'<div class="gfoot"><button class="btn primary" data-act="gasopen">Conectar de forma permanente</button><button class="lk" data-act="gconnect">conexão rápida (dura 1 hora)</button></div></div>';
+  }
+  if(!G.loaded&&!G.loading)setTimeout(()=>gRefresh(),0);
+  const l=gEventsOn(d),nx=d===todayStr()?gNext():null,off=gHidden(),tot=(G.cals||[]).length;
+  return '<div class="card gc2"><div class="gc2h"><div><h2>Google Agenda</h2><span>'+(G.loading?'atualizando…':(l.length?l.length+(l.length===1?' compromisso':' compromissos'):'nada para este dia'))+(gasCfg()?' · conexão permanente':'')+'</span></div><div class="gc2a"><button class="gib" data-act="grefresh" title="Atualizar" aria-label="Atualizar">↻</button>'+gBell()+'</div></div>'
+   +(nx?'<div class="gnx"><span>Próximo</span><b>'+esc(nx.start)+' · '+esc(nx.title)+'</b></div>':'')
+   +(G.err?'<p class="status">'+esc(G.err)+'</p>':'')
+   +(tot>1?'<details class="gag"><summary>Agendas <em>'+(tot-off.filter(x=>(G.cals||[]).some(c=>c.id===x)).length)+' de '+tot+'</em></summary>'+gCalChips()+'</details>':(G.hint?'<p class="status">'+esc(G.hint)+'</p>':''))
+   +'<div class="glist">'+(l.map(gEvRow).join('')||'<div class="gempty">Agenda livre.</div>')+'</div>'
+   +'<div class="gfoot"><button class="lk" data-act="gdisconnect">Desconectar</button></div></div>';
+}
 const PALETTE=['#E0607E','#4C8DF0','#9B73E6','#E0A33A','#3DB27E','#26A5B5','#8A93A6'];
 let wdSel=[],editing=null;
 const opt=(v,l,sel)=>'<option value="'+esc(v)+'"'+(sel?' selected':'')+'>'+esc(l)+'</option>';
