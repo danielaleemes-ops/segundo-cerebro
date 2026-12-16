@@ -1474,6 +1474,7 @@ body.dragging{cursor:grabbing;user-select:none;-webkit-user-select:none}
 .qnl{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .qnc{display:flex;align-items:center;gap:2px;background:color-mix(in srgb,var(--gold,#E7B45C) 18%,var(--surface));border:1px solid color-mix(in srgb,var(--gold,#E7B45C) 35%,var(--line));border-radius:14px;padding:4px 4px 4px 12px;max-width:100%;font-size:13px}
 .qnc span{overflow-wrap:anywhere;margin-right:4px}.qnc button{border:0;background:none;color:var(--muted);font:inherit;font-size:12px;cursor:pointer;padding:3px 7px;border-radius:9px}.qnc button:hover{background:rgba(0,0,0,.06);color:var(--ink)}
+.gcals{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}.gcal{display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);color:inherit;font:inherit;font-size:12.5px;padding:5px 11px;border-radius:99px;cursor:pointer}.gcal i{width:9px;height:9px;border-radius:50%;background:var(--c)}.gcal.off{opacity:.45}.gcal.off i{background:transparent;border:1.5px solid var(--c)}
 body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
 </head><body><div class="app">
   <aside class="side" aria-label="Menu principal">
@@ -2831,21 +2832,22 @@ document.addEventListener('click',e=>{
 const gFb=()=>!!(window.firebase&&firebase.auth&&firebase.apps&&firebase.apps.length);
 const GC=window.SC_GOOGLE||(window.firebase?{}:null);
 const gReady=()=>gFb()||!!(GC&&GC.clientId&&!/COLE/i.test(GC.clientId));
-const G={tok:null,exp:0,ev:[],err:'',loading:false,loaded:false};
-try{const s=JSON.parse(sessionStorage.getItem('sc_gtok')||'null');if(s&&s.exp>Date.now()){G.tok=s.tok;G.exp=s.exp}}catch(e){}
+const G={cals:[],tok:null,exp:0,ev:[],err:'',loading:false,loaded:false};
+try{const s=JSON.parse(localStorage.getItem('sc_gtok')||'null');if(s&&s.exp>Date.now()){G.tok=s.tok;G.exp=s.exp}}catch(e){}
+try{const c=JSON.parse(localStorage.getItem('sc_gev')||'null');if(c&&c.ev){G.ev=c.ev;G.cals=c.cals||[];G.cachedAt=c.at}}catch(e){}
 const gOn=()=>!!(G.tok&&G.exp>Date.now());
 function gConnect(){
   if(!GC){toast('Disponível apenas no site publicado');return}
   if(!gReady()){toast('Falta colocar o ID do cliente Google (veja o passo a passo)');return}
   if(gFb()){
-    const prov=new firebase.auth.GoogleAuthProvider();prov.addScope('https://www.googleapis.com/auth/calendar.events');
+    const prov=new firebase.auth.GoogleAuthProvider();prov.addScope('https://www.googleapis.com/auth/calendar.events');prov.addScope('https://www.googleapis.com/auth/calendar.readonly');
     const au=firebase.auth(),u=au.currentUser;
     const run=u?u.reauthenticateWithPopup(prov):au.signInWithPopup(prov);
     run.then(r=>{
       const tok=r&&r.credential&&r.credential.accessToken;
       if(!tok){G.err='O Google não liberou o acesso à agenda. Tente de novo e marque a permissão de calendário.';render();return}
       G.tok=tok;G.exp=Date.now()+55*60*1000;G.err='';
-      try{sessionStorage.setItem('sc_gtok',JSON.stringify({tok:G.tok,exp:G.exp}));localStorage.setItem('sc_g','1')}catch(e){}
+      try{localStorage.setItem('sc_gtok',JSON.stringify({tok:G.tok,exp:G.exp}));localStorage.setItem('sc_g','1')}catch(e){}
       gRefresh(true);toast('Google Agenda conectado');
     }).catch(e=>{
       const c=e&&e.code||'';
@@ -2855,11 +2857,11 @@ function gConnect(){
     return;
   }
   if(!window.google||!google.accounts||!google.accounts.oauth2){toast('O Google ainda está carregando. Tente de novo.');return}
-  const c=google.accounts.oauth2.initTokenClient({client_id:GC.clientId,scope:'https://www.googleapis.com/auth/calendar.events',
+  const c=google.accounts.oauth2.initTokenClient({client_id:GC.clientId,scope:'https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.readonly',
     callback:r=>{
       if(r.error){G.err='Não foi possível conectar ('+r.error+')';render();return}
       G.tok=r.access_token;G.exp=Date.now()+((r.expires_in||3600)-60)*1000;G.err='';
-      try{sessionStorage.setItem('sc_gtok',JSON.stringify({tok:G.tok,exp:G.exp}));localStorage.setItem('sc_g','1')}catch(e){}
+      try{localStorage.setItem('sc_gtok',JSON.stringify({tok:G.tok,exp:G.exp}));localStorage.setItem('sc_g','1')}catch(e){}
       gRefresh(true);toast('Google Agenda conectado');
     }});
   c.requestAccessToken({prompt:G.tok?'':'consent'});
@@ -2867,7 +2869,8 @@ function gConnect(){
 function gDisconnect(){
   try{if(G.tok&&window.google)google.accounts.oauth2.revoke(G.tok,()=>{})}catch(e){}
   G.tok=null;G.exp=0;G.ev=[];G.loaded=false;
-  try{sessionStorage.removeItem('sc_gtok');localStorage.removeItem('sc_g')}catch(e){}
+  try{localStorage.removeItem('sc_gtok');localStorage.removeItem('sc_gev');localStorage.removeItem('sc_g')}catch(e){}
+  G.cals=[];
   render();toast('Google Agenda desconectado');
 }
 async function gApi(method,path,body){
@@ -2891,19 +2894,35 @@ async function gRefresh(force){
   G.loading=true;
   try{
     const t0=addDays(todayStr(),-7),t1=addDays(todayStr(),45);
-    const j=await gApi('GET','calendars/primary/events?singleEvents=true&orderBy=startTime&maxResults=250&timeMin='+encodeURIComponent(new Date(t0+'T00:00:00').toISOString())+'&timeMax='+encodeURIComponent(new Date(t1+'T00:00:00').toISOString()));
+    const q='singleEvents=true&orderBy=startTime&maxResults=250&timeMin='+encodeURIComponent(new Date(t0+'T00:00:00').toISOString())+'&timeMax='+encodeURIComponent(new Date(t1+'T00:00:00').toISOString());
+    let cals=[],hint='';
+    try{const cl=await gApi('GET','users/me/calendarList?minAccessRole=reader&maxResults=100');
+      cals=(cl.items||[]).filter(c=>!c.deleted).map(c=>({id:c.id,name:c.summaryOverride||c.summary||c.id,color:c.backgroundColor||'#8A93A6',primary:!!c.primary}))}
+    catch(e){cals=[{id:'primary',name:'Principal',color:'#8A93A6',primary:true}];hint='Para ver as outras agendas, toque em Desconectar e conecte de novo (precisa de uma nova permissão).'}
+    G.cals=cals;const off=gHidden();
+    const lists=await Promise.all(cals.filter(c=>!off.includes(c.id)).map(c=>gApi('GET','calendars/'+encodeURIComponent(c.primary?'primary':c.id)+'/events?'+q).then(j=>({c,j})).catch(()=>({c,j:{items:[]}}))));
     const out=[];
-    (j.items||[]).filter(e=>e.status!=='cancelled').forEach(e=>{
-      const p=gParse(e);if(!p.date)return;
-      if(p.allDay&&p.endDate&&p.endDate>addDays(p.date,1)){for(let d=p.date;d<p.endDate&&out.length<600;d=addDays(d,1))out.push({...p,date:d})}
-      else out.push(p)});
-    G.ev=out;G.loaded=true;G.err='';
+    lists.forEach(({c,j})=>(j.items||[]).filter(e=>e.status!=='cancelled').forEach(e=>{
+      const p={...gParse(e),cal:c.name,calColor:c.color,calPrimary:c.primary};if(!p.date)return;
+      if(p.allDay&&p.endDate&&p.endDate>addDays(p.date,1)){for(let d=p.date;d<p.endDate&&out.length<1500;d=addDays(d,1))out.push({...p,date:d})}
+      else out.push(p)}));
+    G.hint=hint;
+    G.ev=out;G.loaded=true;G.err='';G.cachedAt=Date.now();
+    try{localStorage.setItem('sc_gev',JSON.stringify({at:G.cachedAt,ev:out,cals:G.cals}))}catch(e){}
   }catch(e){G.err=e.message||'Erro ao ler a agenda'}
   G.loading=false;render();
 }
 const gEventsOn=s=>G.ev.filter(e=>e.date===s&&!e.mine).sort((a,b)=>(a.start||'').localeCompare(b.start||''));
+function gHidden(){try{return JSON.parse(localStorage.getItem('sc_gcals_off')||'[]')}catch(e){return[]}}
+function gToggleCal(id){const o=gHidden(),i=o.indexOf(id);if(i<0)o.push(id);else o.splice(i,1);try{localStorage.setItem('sc_gcals_off',JSON.stringify(o))}catch(e){}gRefresh(true)}
+function gCalChips(){
+  if(!G.cals||G.cals.length<2)return G.hint?'<p class="status">'+esc(G.hint)+'</p>':'';
+  const off=gHidden();
+  return '<div class="gcals" role="group" aria-label="Agendas">'+G.cals.map(c=>'<button type="button" class="gcal'+(off.includes(c.id)?' off':'')+'" data-act="gcaltog" data-id="'+esc(c.id)+'" aria-pressed="'+!off.includes(c.id)+'" style="--c:'+esc(c.color)+'"><i></i>'+esc(c.name)+'</button>').join('')+'</div>';
+}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act="gcaltog"]');if(!b)return;e.stopPropagation();e.stopImmediatePropagation();gToggleCal(b.dataset.id)},true);
 function gEvRow(e){
-  return '<div class="row gev"><span class="gtime">'+(e.allDay?'dia todo':esc(e.start)+(e.end?'–'+esc(e.end):''))+'</span><div class="t"><b>'+esc(e.title)+'</b>'+(e.link?'<span><a href="'+esc(e.link)+'" target="_blank" rel="noopener">abrir no Google Agenda</a></span>':'')+'</div></div>';
+  return '<div class="row gev"><span class="gtime">'+(e.allDay?'dia todo':esc(e.start)+(e.end?'–'+esc(e.end):''))+'</span><div class="t"><b>'+esc(e.title)+'</b>'+(e.cal&&!e.calPrimary?'<span><i class="dot" style="--c:'+esc(e.calColor)+'"></i>'+esc(e.cal)+'</span>':'')+(e.link?'<span><a href="'+esc(e.link)+'" target="_blank" rel="noopener">abrir no Google Agenda</a></span>':'')+'</div></div>';
 }
 const GLEAD=10;
 const nowMin=()=>{const n=new Date();return n.getHours()*60+n.getMinutes()};
@@ -2934,13 +2953,19 @@ function gNotify(){try{Notification.requestPermission().then(()=>render())}catch
 function gCard(date){
   if(!GC)return '';
   if(!gReady())return '<div class="card gcard"><h2>Google Agenda</h2><p class="status">Quase lá: falta colocar o ID do cliente Google no site. Siga o passo a passo do arquivo LEIA-ME.</p></div>';
-  if(!gOn())return '<div class="card gcard"><h2>Google Agenda</h2><p class="status">'+esc(G.err||'Conecte para ver seus compromissos aqui e mandar tarefas para a agenda.')+'</p><div class="actions" style="justify-content:flex-start"><button class="btn primary" data-act="gconnect">Conectar Google Agenda</button></div></div>';
+  if(!gOn()){
+    const had=(()=>{try{return localStorage.getItem('sc_g')==='1'}catch(e){return false}})(),l=gEventsOn(date||todayStr());
+    const at=G.cachedAt?new Date(G.cachedAt).toLocaleString('pt-BR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}).replace('.',''):'';
+    return '<div class="card gcard"><h2>Google Agenda'+(had?' <small>desconectado</small>':'')+'</h2><p class="status">'+esc(G.err||(had?'O Google libera o acesso por 1 hora de cada vez e ele expirou. Toque para reconectar (leva 2 segundos).':'Conecte para ver seus compromissos aqui e mandar tarefas para a agenda.'))+'</p>'
+     +(l.length?'<p class="status" style="margin-top:4px">Última atualização: '+esc(at)+'</p><div class="list">'+l.map(gEvRow).join('')+'</div>':'')
+     +'<div class="actions" style="justify-content:flex-start"><button class="btn primary" data-act="gconnect">'+(had?'Reconectar':'Conectar Google Agenda')+'</button></div></div>';
+  }
   if(!G.loaded&&!G.loading)setTimeout(()=>gRefresh(),0);
   const l=gEventsOn(date||todayStr());
   const nx=(date||todayStr())===todayStr()?gNext():null;
   return '<div class="card gcard"><h2>Google Agenda <small>'+(G.loading?'atualizando…':(l.length?l.length+(l.length===1?' compromisso':' compromissos'):'nada hoje'))+'</small></h2>'
    +(nx?'<p class="gnext"><b>Próximo: '+esc(nx.title)+'</b><span>'+esc(gWhen(nx))+(nx.end?' · até '+esc(nx.end):'')+'</span></p>':'')
-   +(G.err?'<p class="status">'+esc(G.err)+'</p>':'')
+   +(G.err?'<p class="status">'+esc(G.err)+'</p>':'')+gCalChips()
    +'<div class="list">'+(l.map(gEvRow).join('')||'<div class="empty"><b>Agenda livre</b>Sem compromissos no Google para este dia.</div>')+'</div>'
    +'<div class="actions" style="justify-content:flex-start"><button class="btn" data-act="grefresh">Atualizar</button>'+gNotifyBtn()+'<button class="btn ghost" data-act="gdisconnect">Desconectar</button></div></div>';
 }
@@ -2994,6 +3019,18 @@ function gTaskBox(t){
    +'<button class="btn" data-act="gsend" data-id="'+id+'">'+(t.gcalId?'Atualizar na agenda':'Enviar para o Google Agenda')+'</button>'
    +(t.gcalId?'<button class="btn ghost" data-act="gunsend" data-id="'+id+'">Remover da agenda</button>':'')+'</div>';
 }
+/* renovação silenciosa (só se houver ID do cliente Google em google-config.js) */
+function gSilent(){
+  try{
+    if(!(GC&&GC.clientId&&!/COLE/i.test(GC.clientId))||localStorage.getItem('sc_g')!=='1')return;
+    if(!window.google||!google.accounts||!google.accounts.oauth2)return;
+    const c=google.accounts.oauth2.initTokenClient({client_id:GC.clientId,scope:'https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/calendar.readonly',
+      callback:r=>{if(r&&r.access_token){G.tok=r.access_token;G.exp=Date.now()+((r.expires_in||3600)-60)*1000;G.err='';try{localStorage.setItem('sc_gtok',JSON.stringify({tok:G.tok,exp:G.exp}))}catch(e){}gRefresh(true)}},error_callback:()=>{}});
+    c.requestAccessToken({prompt:''});
+  }catch(e){}
+}
+setTimeout(()=>{if(!gOn())gSilent()},2500);
+setInterval(()=>{if(G.tok&&G.exp-Date.now()<3*60000)gSilent()},60000);
 /* ===== Quanto tempo levou? ===== */
 let SP=null;
 const SPOPTS=[5,10,15,20,30,45,60,90,120];
@@ -4292,7 +4329,7 @@ function calCard(t,s,mini){
    +'<button class="ctb" data-act="edit" data-id="'+t.id+'" data-date="'+s+'"><b>'+esc(t.title)+'</b>'+((t.time||t.dur)&&!mini?'<span>'+[t.time||'',t.dur?fmtDur(t.dur):''].filter(Boolean).join(' · ')+'</span>':'')+'</button>'
    +'<button class="grip" data-grip aria-label="Mover '+esc(t.title)+' (arraste ou toque)" title="Arraste para outro dia">⋮</button></div>';
 }
-function calGoogle(s){return gEventsOn(s).map(e=>'<div class="ct gev"><span class="ctb"><b>'+esc(e.title)+'</b><span>'+(e.allDay?'dia todo':esc(e.start))+' · Google</span></span></div>').join('')}
+function calGoogle(s){return gEventsOn(s).map(e=>'<div class="ct gev" style="border-left-color:'+esc(e.calColor||'#8A93A6')+'"><span class="ctb"><b>'+esc(e.title)+'</b><span>'+(e.allDay?'dia todo':esc(e.start))+' · '+esc(e.cal&&!e.calPrimary?e.cal:'Google')+'</span></span></div>').join('')}
 function calGroups(list,s,mini){
   const g={};list.forEach(t=>{(g[t.area||'']=g[t.area||'']||[]).push(t)});
   const as=areas();const order=as.map(a=>a.id).concat(['']);
