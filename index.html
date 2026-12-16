@@ -1491,6 +1491,17 @@ a.gr:hover{background:var(--surface2)}
 .gfoot{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px}.gfoot .lk{border:0;background:none;color:var(--muted);font:inherit;font-size:12px;cursor:pointer;padding:4px 0;text-decoration:underline;text-underline-offset:3px}
 .gas-steps{padding-left:20px;margin:0 0 14px;display:flex;flex-direction:column;gap:9px;font-size:13.5px;line-height:1.45}.gas-steps .btn{padding:4px 12px;min-height:0;font-size:12.5px;margin-right:4px}
 #f-more[hidden]{display:none!important}
+
+/* v52 UX */
+#view>*{animation:vin .22s ease both}
+@keyframes vin{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.btn:active,.check:active,.chip:active,[data-act]:active{transform:scale(.97)}
+.btn,.check,.chip{transition:transform .12s ease,background .15s,box-shadow .15s}
+.check.pop{animation:cpop .35s ease}
+@keyframes cpop{0%{transform:scale(.8)}60%{transform:scale(1.18)}100%{transform:scale(1)}}
+#toast .tundo{margin-left:12px;background:none;border:0;color:#F6C6E6;text-decoration:underline;font:inherit;cursor:pointer;padding:2px 4px}
+:focus-visible{outline:2px solid #C86BAE;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){#view>*,.check.pop{animation:none!important}*{transition:none!important}}
 body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
 </head><body><div class="app">
   <aside class="side" aria-label="Menu principal">
@@ -1606,7 +1617,10 @@ function recurText(t){
 const S={uid:null,docs:{},route:'hoje',area:'all',calMonth:todayStr().slice(0,7),selDay:todayStr(),rev:'weekly',ready:false,canSave:false};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const byKind=k=>Object.entries(S.docs).filter(([,d])=>d.kind===k).map(([id,d])=>({...d,id}));
+let DREV=0,_bk={rev:-1,docs:null,n:-1,m:{}};
+const byKind=k=>{const n=Object.keys(S.docs).length;
+  if(_bk.rev!==DREV||_bk.docs!==S.docs||_bk.n!==n)_bk={rev:DREV,docs:S.docs,n,m:{}};
+  return (_bk.m[k]||(_bk.m[k]=Object.entries(S.docs).filter(([,d])=>d.kind===k).map(([id,d])=>({...d,id})))).slice()};
 const areas=()=>byKind('area').sort((a,b)=>(a.order||0)-(b.order||0));
 let IGN=false,HIDE=null;
 const tasks=()=>byKind('task').filter(t=>!t.archived&&(IGN||S.area==='all'||t.area===S.area)&&!(HIDE&&HIDE.has(t.area||'')));
@@ -1617,12 +1631,12 @@ const newId=k=>k+'_'+Date.now().toString(36)+Math.random().toString(36).slice(2,
 
 let col=null;const queue={};
 function persist(id,obj){
-  if(obj===null)delete S.docs[id];else S.docs[id]=obj;
+  DREV++;if(obj===null)delete S.docs[id];else S.docs[id]=obj;
   if(!col)return;
   queue[id]=(queue[id]||Promise.resolve()).then(()=>obj===null?col.doc(id).delete():col.doc(id).set(JSON.parse(JSON.stringify(obj)))).catch(e=>{console.error(e);if(window.SC_FIREBASE&&window.diag)diag('Não salvou: '+(e.code||e.message),true);toast('Não foi possível salvar'+(e&&(e.code||e.message)?' ('+(e.code||e.message)+')':'')+'. Tente de novo.')});
 }
 function save(id,obj){persist(id,obj);render()}
-function remove(id){delete S.docs[id];persist(id,null);delete S.docs[id];render()}
+function remove(id){delete S.docs[id];persist(id,null);delete S.docs[id];DREV++;render()}
 let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2600)}
 
 function isDone(t,s){return !!(t.done&&t.done[s])}
@@ -2101,7 +2115,7 @@ function viewRev(){
   return h;
 }
 
-function render(){
+function render(){DREV++;
   const pf=profile();document.documentElement.dataset.accent=pf.accent;
   document.querySelectorAll('.bn,.pn').forEach(n=>n.textContent=pf.name||'Meu espaço');document.querySelectorAll('.av').forEach(n=>n.textContent=(pf.name||'M').trim().charAt(0).toUpperCase());
   const item=(k,l,on,tx)=>'<button data-act="go" data-r="'+k+'"'+(on?' aria-current="page"':'')+'>'+(tx?ICON[k]+'<span>'+l+'</span>':'<span class="ni ni-'+k+'">'+ICON[k]+'</span><span class="nl">'+l+'</span>')+'</button>';
@@ -4786,6 +4800,31 @@ document.addEventListener('click',e=>{
   if(box)box.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.v===f.value)));
   if(v==='weekly'&&!wdSel.length){const st=$('#f-start').value||todayStr();wdSel=[pd(st).getDay()];document.querySelectorAll('#f-wdbox [data-act=wd]').forEach(x=>x.setAttribute('aria-pressed',String(wdSel.includes(+x.dataset.i))))}
   syncFreq();
+},true);
+/* ===== UX: desfazer, micro-feedback, dia concluído ===== */
+function toast(m,undo){
+  const t=$('#toast');t.textContent=m;
+  if(undo){const b=document.createElement('button');b.className='tundo';b.textContent='Desfazer';b.onclick=()=>{clearTimeout(toastT);t.hidden=true;try{undo()}catch(e){console.error(e)}};t.appendChild(b)}
+  t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,undo?5000:2600);
+}
+{const _rm=remove;remove=function(id){
+  const d=S.docs[id];const was=d&&d.kind!=='trash';
+  _rm.apply(this,arguments);
+  if(was){const tr=trashList().find(x=>x.orig===id);
+    if(tr)toast('Excluído',()=>{if(!S.docs[id])persist(id,tr.item);persist(tr.id,null);render()})}
+}}
+document.addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('[data-act="tog"]');if(!b)return;
+  const id=b.dataset.id,s=b.dataset.date||todayStr();const t=S.docs[id];if(!t)return;
+  const before=isDone(t,s);
+  setTimeout(()=>{const n=S.docs[id];if(!n)return;
+    if(!before&&isDone(n,s)){
+      let left=0;try{left=dueAll(todayStr()).filter(x=>!isDone(x,todayStr())).length}catch(_){}
+      let first=false;try{const k='sc_cele_'+todayStr();if(!left&&s===todayStr()&&!localStorage.getItem(k)){localStorage.setItem(k,'1');first=true}}catch(_){}
+      toast(first?'Dia fechado. Você fez tudo de hoje 🌸':'Feito ✓',()=>toggleDone(id,s));
+      const c=document.querySelector('.check.on[data-id="'+id+'"]');if(c){c.classList.add('pop')}
+    }
+  },40);
 },true);
 const DEFAULT_AREAS=[['Pessoal e casa','#E0607E'],['Trabalho','#4C8DF0'],['Projetos','#9B73E6'],['Estudos','#E0A33A'],['Atividade física','#3DB27E']];
 function seedAreas(){
