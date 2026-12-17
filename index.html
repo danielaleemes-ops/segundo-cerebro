@@ -4837,6 +4837,18 @@ document.addEventListener('click',e=>{
     }
   },40);
 },true);
+/* ===== concluir de qualquer lugar tira do Aguardando ===== */
+function clearWaitFor(id,s){
+  const t=S.docs[id];if(!t||!t.wt||!isDone(t,s))return;
+  const td=todayStr(),wt={...t.wt};let ch=false;
+  Object.keys(wt).forEach(d=>{
+    const once=(t.freq||'once')==='once';
+    if(d===s||once||(d>s&&d<=td&&!occursOn(t,d))){delete wt[d];ch=true}
+  });
+  if(ch)persist(id,{...t,wt});
+}
+{const _td=toggleDone;toggleDone=function(id,s,when){const r=_td.apply(this,arguments);try{clearWaitFor(id,s);render()}catch(e){}return r}}
+{const _wl=waitList;waitList=function(){return _wl.apply(this,arguments).filter(x=>{const t=S.docs[x.t.id];return !(t&&(t.freq||'once')==='once'&&t.done&&Object.keys(t.done).some(k=>t.done[k]))})}}
 const DEFAULT_AREAS=[['Pessoal e casa','#E0607E'],['Trabalho','#4C8DF0'],['Projetos','#9B73E6'],['Estudos','#E0A33A'],['Atividade física','#3DB27E']];
 function seedAreas(){
   DEFAULT_AREAS.forEach(([name,color],i)=>persist('area_'+i+Date.now().toString(36),{kind:'area',name,color,order:i}));
