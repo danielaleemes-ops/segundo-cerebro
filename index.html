@@ -2938,9 +2938,9 @@ async function gRefresh(force){
     let cals=[],hint='';
     try{const cl=await gApi('GET','users/me/calendarList?minAccessRole=reader&maxResults=100');
       cals=(cl.items||[]).filter(c=>!c.deleted).map(c=>({id:c.id,name:c.summaryOverride||c.summary||c.id,color:c.backgroundColor||'#8A93A6',primary:!!c.primary}))}
-    catch(e){cals=[{id:'primary',name:'Principal',color:'#8A93A6',primary:true}];hint='Para ver as outras agendas, toque em Desconectar e conecte de novo (precisa de uma nova permissão).'}
+    catch(e){cals=[{id:'primary',name:'Principal',color:'#8A93A6',primary:true}];hint=gasCfg()?('O Google respondeu: “'+String(e.message||e).slice(0,160)+'”. '+(/Calendar|not defined|ReferenceError/i.test(String(e.message))?'Falta adicionar o serviço Google Calendar API no Apps Script (menu esquerdo > Serviços +) e implantar uma nova versão.':'Confira se você executou “autorizar” e implantou como “Qualquer pessoa”.')):'Para ver as outras agendas, toque em Desconectar e conecte de novo (precisa de uma nova permissão).'}
     G.cals=cals;const off=gHidden();
-    const lists=await Promise.all(cals.filter(c=>!off.includes(c.id)).map(c=>gApi('GET','calendars/'+encodeURIComponent(c.primary?'primary':c.id)+'/events?'+q).then(j=>({c,j})).catch(()=>({c,j:{items:[]}}))));
+    const lists=await Promise.all(cals.filter(c=>!off.includes(c.id)).map(c=>gApi('GET','calendars/'+encodeURIComponent(c.primary?'primary':c.id)+'/events?'+q).then(j=>({c,j})).catch(e=>{if(!hint)hint='Não consegui ler “'+c.name+'”: '+String(e.message||e).slice(0,140);return {c,j:{items:[]}}})));
     const out=[];
     lists.forEach(({c,j})=>(j.items||[]).filter(e=>e.status!=='cancelled').forEach(e=>{
       const p={...gParse(e),cal:c.name,calColor:c.color,calPrimary:c.primary};if(!p.date)return;
