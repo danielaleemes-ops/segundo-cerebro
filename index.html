@@ -3152,6 +3152,12 @@ function sleepModel(rec){
   if(rec.parts&&rec.parts.length)return {night:rec.parts[0],naps:rec.parts.slice(1),wake:rec.parts[0].b};
   return {night:null,naps:[],wake:rec.wake};
 }
+function slVs(rec){
+  const a=rec.bedAt||(rec.night&&rec.night.a),pl=rec.planBed;if(!a)return '';
+  let s=' · dormiu às '+esc(a);
+  if(pl&&pl!==a){const tm=x=>{const[h,m]=x.split(':').map(Number);return h*60+m};let d=tm(a)-tm(pl);if(d>720)d-=1440;if(d<-720)d+=1440;
+    if(d)s+=' (previsto '+esc(pl)+', '+(d<0?'adiantou ':'atrasou ')+fmtDur(Math.abs(d))+')'}
+  return s}
 function sleepAvg(){
   const t=todayStr(),v=[];for(let k=0;k<7;k++){const r=S.docs['day_'+addDays(t,-k)];if(r&&r.slept>0)v.push(r.slept)}
   return v.length>=2?Math.round(v.reduce((a,b)=>a+b,0)/v.length):0;
@@ -3163,7 +3169,7 @@ function sleepCard(compact){
     const av=sleepAvg();
     const sm=sleepModel(rec),dn=sm.naps.filter(x=>!x.plan),pl=sm.naps.filter(x=>x.plan);
     const txt=sm.night?'Dormiu '+esc(sm.night.a)+'–'+esc(sm.night.b)+(dn.length?' + '+dn.map(x=>esc(x.a)+'–'+esc(x.b)).join(' + '):''):'';
-    return '<div class="card sleepsum"><div><div class="eyebrow">Sua noite</div><b>Dormiu '+esc(fmtDur(rec.slept)||'—')+'</b><span class="status"> · acordou às '+esc(sm.wake)+(txt&&dn.length?' ('+txt+')':'')+(pl.length?' · volta a dormir '+pl.map(x=>esc(x.a)+'–'+esc(x.b)).join(' e ')+' (planejado)':'')+' · dorme hoje às '+esc(rec.sleepAt)+(av?' · média de 7 dias: '+esc(fmtDur(av)):'')+'</span></div><div class="actions" style="margin:0"><button class="btn ghost" data-act="slnap">+ Voltei a dormir</button><button class="btn ghost" data-act="sleepedit">Editar</button></div></div>';
+    return '<div class="card sleepsum"><div><div class="eyebrow">Sua noite</div><b>Dormiu '+esc(fmtDur(rec.slept)||'—')+'</b><span class="status">'+slVs(rec)+' · acordou às '+esc(sm.wake)+(txt&&dn.length?' ('+txt+')':'')+(pl.length?' · volta a dormir '+pl.map(x=>esc(x.a)+'–'+esc(x.b)).join(' e ')+' (planejado)':'')+' · dorme hoje às '+esc(rec.sleepAt)+(av?' · média de 7 dias: '+esc(fmtDur(av)):'')+'</span></div><div class="actions" style="margin:0"><button class="btn ghost" data-act="slnap">+ Voltei a dormir</button><button class="btn ghost" data-act="sleepedit">Editar</button></div></div>';
   }
   if(compact&&!rec&&!S.slEdit)return '<div class="card sleepslim"><div><b>Como foi a sua noite?</b><span class="status">Registre para o Meu dia calcular seu tempo.</span></div><button class="btn ghost sm" data-act="sleepedit">Registrar</button></div>';
   const n=new Date(),nm=n.getHours()*60+n.getMinutes();
@@ -3182,12 +3188,18 @@ function sleepCard(compact){
      +'<button type="button" class="btn ghost sm" data-act="sladd">+ Mais um sono</button><div class="sltotal" id="sl-total"></div></div>'
      +'<div class="three"><div class="field"><label for="sl-b">Vou dormir hoje às</label><input id="sl-b" type="time" value="'+esc(bd)+'"></div></div>'+tail;
   }
+  const yst=S.docs['day_'+addDays(today,-1)],plan=(yst&&yst.sleepAt)||p.sleep||'23:00';
+  const ba=smd.night?smd.night.a:(rec&&rec.bedAt)||plan;
   return head2
-   +'<div class="chips" role="group" aria-label="Quanto você dormiu">'+SLCH.map(([m,l])=>'<button type="button" class="chip" data-act="slchip" data-m="'+m+'" aria-pressed="'+(hs&&Math.round(hs*60)===m)+'">'+l+'</button>').join('')+'</div>'
-   +'<div class="three"><div class="field"><label for="sl-h">Dormi (horas)</label><input id="sl-h" type="number" min="0.5" max="16" step="0.25" inputmode="decimal" value="'+hs+'" placeholder="Ex.: 7,5"></div>'
+   +'<div class="three"><div class="field"><label for="sl-a">Dormi ontem às</label><input id="sl-a" type="time" value="'+esc(ba)+'"></div>'
    +'<div class="field"><label for="sl-w">Acordei às</label><input id="sl-w" type="time" value="'+esc(wk)+'"></div>'
-   +'<div class="field"><label for="sl-b">Vou dormir hoje às</label><input id="sl-b" type="time" value="'+esc(bd)+'"></div></div>'+tail;
+   +'<div class="field"><label for="sl-b">Vou dormir hoje às</label><input id="sl-b" type="time" value="'+esc(bd)+'"></div></div>'
+   +'<div class="sltotal" id="sl-dtot"></div><p class="status" style="margin:4px 0 0">Previsto para ontem: <b>'+esc(plan)+'</b>. O app calcula as horas dormidas sozinho.</p>'+tail;
 }
+function slDirectTot(){const a=$('#sl-a'),w=$('#sl-w'),el=$('#sl-dtot');if(!a||!w||!el)return;
+  if(!a.value||!w.value){el.innerHTML='';return}const m=slMin(a.value,w.value);el.innerHTML='Dormiu: <b>'+esc(fmtDur(m))+'</b>'+(m>960?' <span class="status">(confira os horários)</span>':'')}
+document.addEventListener('input',e=>{if(e.target&&(e.target.id==='sl-a'||e.target.id==='sl-w'))slDirectTot()});
+document.addEventListener('click',()=>setTimeout(slDirectTot,0),true);
 function sleepChip(m){const i=$('#sl-h');if(i)i.value=(m/60).toString();document.querySelectorAll('.sleepcard .chip').forEach(b=>b.setAttribute('aria-pressed',String(+b.dataset.m===+m)))}
 const slMin=(a,b)=>{const [h1,m1]=a.split(':').map(Number),[h2,m2]=b.split(':').map(Number);let x=(h2*60+m2)-(h1*60+m1);if(x<=0)x+=1440;return x};
 function slReadParts(){return [...document.querySelectorAll('#sl-parts .spart')].map((r,i)=>{const o={a:r.querySelector('.sp-a').value,b:r.querySelector('.sp-b').value};if(i&&r.querySelector('.sp-p')&&r.querySelector('.sp-p').checked)o.plan=true;return o})}
@@ -3207,15 +3219,17 @@ function sleepSave(){
     if(!(tot>0)||tot>960){toast('Confira os horários: o total ficou fora do normal');return}
     if(!b){toast('Preencha a hora em que vai dormir hoje');return}
     S.slEdit=false;S.slParts=undefined;S.slList=null;
-    persist('day_'+t,{kind:'day',date:t,slept:tot,wake:ps[0].b,sleepAt:b,night:ps[0],naps:ps.slice(1)});
+    {const y0=S.docs['day_'+addDays(t,-1)];persist('day_'+t,{kind:'day',date:t,slept:tot,wake:ps[0].b,sleepAt:b,bedAt:ps[0].a,planBed:(y0&&y0.sleepAt)||profile().sleep||'',night:ps[0],naps:ps.slice(1)})}
     render();toast('Sono registrado. Seu dia começa às '+ps[0].b+' e o resto foi descontado.');return;
   }
-  const hh=parseFloat(String($('#sl-h').value).replace(',','.')),w=$('#sl-w').value;
-  if(!(hh>0)){$('#sl-h').focus();toast('Diga quantas horas você dormiu');return}
-  if(!w||!b){toast('Preencha os horários');return}
+  const ba=$('#sl-a').value,w=$('#sl-w').value;
+  if(!ba||!w){toast('Preencha a hora em que dormiu e a hora em que acordou');return}
+  if(!b){toast('Preencha a hora em que vai dormir hoje');return}
+  const tot=slMin(ba,w);if(tot>960){toast('Confira os horários: o total ficou fora do normal');return}
+  const yst=S.docs['day_'+addDays(t,-1)],plan=(yst&&yst.sleepAt)||profile().sleep||'';
   S.slEdit=false;S.slParts=undefined;S.slList=null;
-  persist('day_'+t,{kind:'day',date:t,slept:Math.round(Math.min(hh,16)*60),wake:w,sleepAt:b});
-  render();toast('Noite registrada. Seu dia foi recalculado.');
+  persist('day_'+t,{kind:'day',date:t,slept:tot,wake:w,sleepAt:b,bedAt:ba,planBed:plan,night:{a:ba,b:w},naps:[]});
+  render();toast('Noite registrada: '+fmtDur(tot)+'. Seu dia começa às '+w+'.');
 }
 document.addEventListener('click',e=>{
   const x=e.target.closest&&e.target.closest('[data-act="slnap"],[data-act="slparts"],[data-act="sladd"],[data-act="slprm"],[data-act="sleepcancel"]');
@@ -3515,7 +3529,7 @@ function viewHoje(){
   box.querySelectorAll('.hr>.card').forEach(c=>{const h=(c.querySelector('h2')||{}).textContent||'';if(/^(Lembretes|Oração)/.test(h))R+=c.outerHTML;else if(/^Semana/.test(h))R+='<details class="card weekd"><summary>'+h+'</summary>'+c.innerHTML.replace(/^<h2>.*?<\/h2>/,'')+'</details>'});
   R+=(typeof studyRemindCard==='function'?studyRemindCard():'');
   R+=sleepCard(true);
-  {const gc=gCard(todayStr());if(gc){const b=document.createElement('div');b.innerHTML=gc;const c=b.firstElementChild,h=c.querySelector('h2');if(c.querySelector('[data-act=gasopen]')||c.querySelector('[data-act=gconnect]')||/Quase/.test(c.textContent)){const hh=c.querySelector('.gc2h');if(hh)hh.remove();R+='<details class="card weekd"><summary>'+(h?h.textContent:'Google Agenda')+'</summary>'+c.innerHTML.replace(/^<h2>.*?<\/h2>/,'')+'</details>'}else R+=gc}}
+  {const gc=gCard(todayStr());if(gc){const b=document.createElement('div');b.innerHTML=gc;const c=b.firstElementChild,h=c.querySelector('h2');if(!c.querySelector('[data-act=grefresh]')&&(c.querySelector('[data-act=gasopen]')||c.querySelector('[data-act=gconnect]')||/Quase/.test(c.textContent))){const hh=c.querySelector('.gc2h');if(hh)hh.remove();R+='<details class="card weekd"><summary>'+(h?h.textContent:'Google Agenda')+'</summary>'+c.innerHTML.replace(/^<h2>.*?<\/h2>/,'')+'</details>'}else R+=gc}}
   const hero=q('.hero'),stats=q('.stats');
   return hero+stats+flowTabs({todo:todoL.length,doing:dl.length,wait:wl.length,done:dn.length+doneLateToday().length})+'<div class="hgrid"><div class="hl">'+P+'</div><div class="hr">'+R+'</div></div>';
 }
@@ -4380,8 +4394,9 @@ function calCard(t,s,mini){
    +'<button class="grip" data-grip aria-label="Mover '+esc(t.title)+' (arraste ou toque)" title="Arraste para outro dia">⋮</button></div>';
 }
 function calGoogle(s){return gEventsOn(s).map(e=>'<div class="ct gev" style="border-left-color:'+esc(e.calColor||'#8A93A6')+'"><span class="ctb"><b>'+esc(e.title)+'</b><span>'+(e.allDay?'dia todo':esc(e.start))+' · '+esc(e.cal&&!e.calPrimary?e.cal:'Google')+'</span></span></div>').join('')}
+function akey(t){return t.area&&S.docs[t.area]&&S.docs[t.area].kind==='area'?t.area:''}
 function calGroups(list,s,mini){
-  const g={};list.forEach(t=>{(g[t.area||'']=g[t.area||'']||[]).push(t)});
+  const g={};list.forEach(t=>{(g[akey(t)]=g[akey(t)]||[]).push(t)});
   const as=areas();const order=as.map(a=>a.id).concat(['']);
   return order.filter(k=>g[k]).map(k=>{const a=k?areaOf(k):{name:'Sem área',color:'#8A93A6'};
     return '<div class="cgrp"><div class="cgh"><i style="--c:'+esc(a.color)+'"></i>'+esc(a.name)+'<small>'+g[k].length+'</small></div>'+g[k].map(t=>calCard(t,s,mini)).join('')+'</div>'}).join('');
@@ -4410,9 +4425,9 @@ function viewCal(){
   }
   if(S.cg==='area'){
     const as=areas().concat([{id:'',name:'Sem área',color:'#8A93A6'}]);
-    const rows=as.filter(a=>data.some(x=>x.l.some(t=>(t.area||'')===a.id))).map(a=>{
-      const tl=data.reduce((n,x)=>n+x.l.filter(t=>(t.area||'')===a.id).reduce((m,t)=>m+(t.dur||0),0),0);
-      return '<div class="cwrow"><div class="cwa"><i style="--c:'+esc(a.color)+'"></i><b>'+esc(a.name)+'</b><small>'+(fmtDur(tl)||'')+'</small></div>'+data.map(x=>'<div class="cwc" data-drop="'+x.s+'">'+x.l.filter(t=>(t.area||'')===a.id).map(t=>calCard(t,x.s,true)).join('')+'</div>').join('')+'</div>'}).join('');
+    const rows=as.filter(a=>data.some(x=>x.l.some(t=>akey(t)===a.id))).map(a=>{
+      const tl=data.reduce((n,x)=>n+x.l.filter(t=>akey(t)===a.id).reduce((m,t)=>m+(t.dur||0),0),0);
+      return '<div class="cwrow"><div class="cwa"><i style="--c:'+esc(a.color)+'"></i><b>'+esc(a.name)+'</b><small>'+(fmtDur(tl)||'')+'</small></div>'+data.map(x=>'<div class="cwc" data-drop="'+x.s+'">'+x.l.filter(t=>akey(t)===a.id).map(t=>calCard(t,x.s,true)).join('')+'</div>').join('')+'</div>'}).join('');
     return h+'<div class="cwm"><div class="cwrow cwhead"><div></div>'+data.map(x=>'<div class="cwhh'+(x.s===today?' today':'')+'" data-drop="'+x.s+'">'+dh(x.s,x.l)+'</div>').join('')+'</div>'+(rows||'<div class="card empty"><b>Semana livre</b>Nenhuma tarefa nesta semana.</div>')+'</div>';
   }
   return h+'<div class="cw">'+data.map(x=>'<div class="cwd'+(x.s===today?' today':'')+'" data-drop="'+x.s+'">'+dh(x.s,x.l)+'<div class="cwl">'+(x.l.map(t=>calCard(t,x.s)).join('')+calGoogle(x.s)||'<div class="cwe">Livre</div>')+'</div></div>').join('')+'</div>';
@@ -4428,7 +4443,7 @@ function viewCalMonth(tabs){
     const s=y+'-'+pad(m)+'-'+pad(d),l=calSort(dueAll(s)),sel=s===S.selDay;
     const dots=[...new Set(l.map(t=>areaOf(t.area).color))].slice(0,4);
     cells+='<div class="mcell'+(s===today?' today':'')+(sel?' sel':'')+'" data-drop="'+s+'" data-act="day" data-date="'+s+'" role="button" tabindex="0" aria-label="'+esc(fmtLong(s))+', '+l.length+' tarefas"><b>'+d+'</b>'
-      +(wide?l.slice(0,3).map(t=>calCard(t,s,true)).join('')+(l.length>3?'<small class="mmore">+'+(l.length-3)+' mais</small>':''):'<span class="dots">'+dots.map(c=>'<i style="--c:'+esc(c)+'"></i>').join('')+'</span>')+'</div>';
+      +(wide?l.slice(0,6).map(t=>calCard(t,s,true)).join('')+(l.length>6?'<small class="mmore">+'+(l.length-6)+' mais</small>':''):'<span class="dots">'+dots.map(c=>'<i style="--c:'+esc(c)+'"></i>').join('')+'</span>')+'</div>';
   }
   const sel=calSort(dueAll(S.selDay));
   return head('Semana','Arraste uma tarefa para outro dia','<div style="display:flex;gap:8px"><button class="btn ghost" data-act="go" data-r="rotinas">Rotinas</button><button class="btn primary" data-act="new">'+ICON.plus+'Nova tarefa</button></div>')+tabs
@@ -4662,7 +4677,7 @@ function gCard(date){
   return '<div class="card gc2"><div class="gc2h"><div><h2>Google Agenda</h2><span>'+(G.loading?'atualizando…':(l.length?l.length+(l.length===1?' compromisso':' compromissos'):'nada para este dia'))+(gasCfg()?' · conexão permanente':'')+'</span></div><div class="gc2a"><button class="gib" data-act="grefresh" title="Atualizar" aria-label="Atualizar">↻</button>'+gBell()+'</div></div>'
    +(nx?'<div class="gnx"><span>Próximo</span><b>'+esc(nx.start)+' · '+esc(nx.title)+'</b></div>':'')
    +(G.err?'<p class="status">'+esc(G.err)+'</p>':'')
-   +(tot>1?'<details class="gag"><summary>Agendas <em>'+(tot-off.filter(x=>(G.cals||[]).some(c=>c.id===x)).length)+' de '+tot+'</em></summary>'+gCalChips()+'</details>':(G.hint?'<p class="status">'+esc(G.hint)+'</p>':''))
+   +(tot>1?'<details class="gag" open><summary>Agendas <em>'+(tot-off.filter(x=>(G.cals||[]).some(c=>c.id===x)).length)+' de '+tot+'</em></summary>'+gCalChips()+'</details>':(G.hint?'<p class="status">'+esc(G.hint)+'</p>':''))
    +'<div class="glist">'+(l.map(gEvRow).join('')||'<div class="gempty">Agenda livre.</div>')+'</div>'
    +'<div class="gfoot"><button class="lk" data-act="gasopen">Ajustar conexão</button> <button class="lk" data-act="gdisconnect">Desconectar</button></div></div>';
 }
