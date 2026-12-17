@@ -2904,11 +2904,21 @@ function gDisconnect(){
   G.cals=[];
   render();toast('Google Agenda desconectado');
 }
+function gHint(e){
+  if(!gasCfg())return 'Para ver as outras agendas, toque em Desconectar e conecte de novo (precisa de uma nova permissão).';
+  const m=String(e&&e.message||e);
+  if(/falar com|abre|bloquead|Dentro do Claude/i.test(m))return m.slice(0,320);
+  if(/Chave incorreta/i.test(m))return 'A chave do app é diferente da que está no seu código. Toque em “Ajustar conexão” e cole na chave a que aparece na linha 1 do código (const CHAVE=\'…\').';
+  return 'O Google respondeu: “'+m.slice(0,160)+'”. '+(/Calendar|not defined|ReferenceError/i.test(m)?'Falta adicionar o serviço Google Calendar API no Apps Script (menu esquerdo > Serviços +) e implantar uma nova versão.':'Confira se você executou “autorizar” e implantou como “Qualquer pessoa”.');
+}
 function gasCfg(){const d=typeof S!=='undefined'&&S.docs&&S.docs.gascfg;return d&&d.gas&&d.gas.url&&d.gas.key?d.gas:null}
 async function gApi(method,path,body){
   const gc=gasCfg();
   if(gc){
-    let r;try{r=await fetch(gc.url,{method:'POST',redirect:'follow',body:JSON.stringify({key:gc.key,method,path,body:body||null})})}catch(e){throw new Error('Não consegui falar com o seu Apps Script. Confira o endereço e a internet.')}
+    let r;try{r=await fetch(gc.url,{method:'POST',redirect:'follow',body:JSON.stringify({key:gc.key,method,path,body:body||null})})}catch(e){
+      let up=false;try{const g=await fetch(gc.url,{method:'GET'});up=g.ok}catch(_){}
+      throw new Error(window.SC_FIREBASE?(up?'O endereço abre, mas o envio foi bloqueado. Faça uma nova implantação (Implantar > Gerenciar > lápis > Nova versão) e tente de novo.':'O endereço /exec não abriu. Na implantação, “Quem pode acessar” precisa ser “Qualquer pessoa” (não “com conta Google”). Se mudou isso, faça uma Nova versão. Teste abrindo o URL no Safari: deve aparecer {"ok":true}.'):'Dentro do Claude essa conexão é bloqueada. Abra o app pelo site do GitHub (danielaleemes-ops.github.io/segundo-cerebro).')
+    }
     const j=await r.json().catch(()=>null);
     if(!j)throw new Error('Resposta inesperada do Apps Script. Na implantação, “Quem pode acessar” precisa ser “Qualquer pessoa”.');
     if(j.error)throw new Error(j.error);
@@ -2938,7 +2948,7 @@ async function gRefresh(force){
     let cals=[],hint='';
     try{const cl=await gApi('GET','users/me/calendarList?minAccessRole=reader&maxResults=100');
       cals=(cl.items||[]).filter(c=>!c.deleted).map(c=>({id:c.id,name:c.summaryOverride||c.summary||c.id,color:c.backgroundColor||'#8A93A6',primary:!!c.primary}))}
-    catch(e){cals=[{id:'primary',name:'Principal',color:'#8A93A6',primary:true}];hint=gasCfg()?('O Google respondeu: “'+String(e.message||e).slice(0,160)+'”. '+(/Calendar|not defined|ReferenceError/i.test(String(e.message))?'Falta adicionar o serviço Google Calendar API no Apps Script (menu esquerdo > Serviços +) e implantar uma nova versão.':'Confira se você executou “autorizar” e implantou como “Qualquer pessoa”.')):'Para ver as outras agendas, toque em Desconectar e conecte de novo (precisa de uma nova permissão).'}
+    catch(e){cals=[{id:'primary',name:'Principal',color:'#8A93A6',primary:true}];hint=gHint(e)}
     G.cals=cals;const off=gHidden();
     const lists=await Promise.all(cals.filter(c=>!off.includes(c.id)).map(c=>gApi('GET','calendars/'+encodeURIComponent(c.primary?'primary':c.id)+'/events?'+q).then(j=>({c,j})).catch(e=>{if(!hint)hint='Não consegui ler “'+c.name+'”: '+String(e.message||e).slice(0,140);return {c,j:{items:[]}}})));
     const out=[];
@@ -4601,7 +4611,7 @@ function doPost(e){
     return out({status:200,body:JSON.stringify(res)});
   }catch(err){return out({error:String(err&&err.message||err)});}
 }`}
-function gasKey(){const c=gasCfg();if(c)return c.key;if(!G.gasKey){const a=new Uint8Array(18);(window.crypto||{getRandomValues:x=>x.forEach((_,i)=>x[i]=Math.random()*256)}).getRandomValues(a);G.gasKey=Array.from(a,x=>x.toString(36).padStart(2,'0')).join('').slice(0,28)}return G.gasKey}
+function gasKey(){const c=gasCfg();if(c)return c.key;if(!G.gasKey){try{G.gasKey=localStorage.getItem('sc_gaskey')||''}catch(e){}}if(!G.gasKey){const a=new Uint8Array(18);(window.crypto||{getRandomValues:x=>x.forEach((_,i)=>x[i]=Math.random()*256)}).getRandomValues(a);G.gasKey=Array.from(a,x=>x.toString(36).padStart(2,'0')).join('').slice(0,28);try{localStorage.setItem('sc_gaskey',G.gasKey)}catch(e){}}return G.gasKey}
 function openGas(){
   const key=gasKey(),c=gasCfg();
   openModal('<h2>Conexão permanente com o Google Agenda</h2><p class="status" style="margin:-4px 0 12px">Feita uma vez só. Depois disso ela não cai mais e mostra todas as agendas, inclusive as compartilhadas com você.</p>'
@@ -4612,6 +4622,7 @@ function openGas(){
    +'<li><b>Implantar &gt; Nova implantação &gt; App da Web</b>. Em “Executar como” deixe <b>Eu</b>, em “Quem pode acessar” escolha <b>Qualquer pessoa</b> e implante.</li>'
    +'<li>Copie o <b>URL do app da Web</b> e cole aqui:</li></ol>'
    +'<div class="field"><label for="gas-url">URL do app da Web</label><input id="gas-url" inputmode="url" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec" value="'+esc(c?c.url:'')+'"></div>'
+   +'<div class="field"><label for="gas-key">Chave (a que está na linha 1 do código: const CHAVE=\'…\')</label><input id="gas-key" autocomplete="off" autocapitalize="off" spellcheck="false" value="'+esc(key)+'"></div>'
    +'<div class="actions"><button class="btn" data-act="close">Cancelar</button><button class="btn primary" data-act="gassave">Conectar</button></div>');
 }
 document.addEventListener('click',e=>{
@@ -4623,7 +4634,7 @@ document.addEventListener('click',e=>{
   else{
     const u=($('#gas-url').value||'').trim();
     if(!/^https:\/\/script\.google\.com\/macros\/s\/[^\s]+\/exec$/.test(u)){toast('Cole o URL que termina em /exec');return}
-    persist('gascfg',{kind:'meta',gas:{url:u,key:gasKey()}});G.err='';G.loaded=false;closeModal();toast('Conectando…');gRefresh(true);
+    const kk=(($('#gas-key')||{}).value||'').trim().replace(/[^A-Za-z0-9_-]/g,'')||gasKey();persist('gascfg',{kind:'meta',gas:{url:u,key:kk}});G.err='';G.loaded=false;closeModal();toast('Conectando…');gRefresh(true);
   }
 },true);
 function prompt0(t){const ta=document.createElement('textarea');ta.value=t;ta.style.cssText='position:fixed;opacity:0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('Código copiado')}catch(e){toast('Não consegui copiar; selecione o código manualmente')}ta.remove()}
@@ -4653,7 +4664,7 @@ function gCard(date){
    +(G.err?'<p class="status">'+esc(G.err)+'</p>':'')
    +(tot>1?'<details class="gag"><summary>Agendas <em>'+(tot-off.filter(x=>(G.cals||[]).some(c=>c.id===x)).length)+' de '+tot+'</em></summary>'+gCalChips()+'</details>':(G.hint?'<p class="status">'+esc(G.hint)+'</p>':''))
    +'<div class="glist">'+(l.map(gEvRow).join('')||'<div class="gempty">Agenda livre.</div>')+'</div>'
-   +'<div class="gfoot"><button class="lk" data-act="gdisconnect">Desconectar</button></div></div>';
+   +'<div class="gfoot"><button class="lk" data-act="gasopen">Ajustar conexão</button> <button class="lk" data-act="gdisconnect">Desconectar</button></div></div>';
 }
 const PALETTE=['#E0607E','#4C8DF0','#9B73E6','#E0A33A','#3DB27E','#26A5B5','#8A93A6'];
 let wdSel=[],editing=null;
