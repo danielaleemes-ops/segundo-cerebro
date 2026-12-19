@@ -1523,6 +1523,12 @@ a.gr:hover{background:var(--surface2)}
 .day24 .blk.ok{opacity:1;height:24px;box-shadow:0 0 0 1px rgba(255,255,255,.25) inset}
 .day24 .blk.open{background:transparent;border:2px dashed var(--c);opacity:.85;height:24px}
 .legend .lg:not(.ok):not(.gev){background:transparent;border:1.5px dashed var(--accent);opacity:1;box-sizing:border-box}
+
+/* v55 ajustar tempo */
+.tmedit{background:none;border:0;color:inherit;opacity:.5;cursor:pointer;font-size:16px;line-height:1;padding:6px 8px;border-radius:99px;flex:none}
+.tmedit:hover,.tmedit:focus-visible{opacity:1;background:rgba(160,140,170,.18)}
+.rchip .tmedit{padding:4px 6px;font-size:15px}
+.row.done .tmedit{margin-left:auto;font-size:14px}
 body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
 </head><body><div class="app">
   <aside class="side" aria-label="Menu principal">
@@ -4716,10 +4722,12 @@ function gCard(date){
   return '<div class="card gc2"><div class="gc2h"><div><h2>Google Agenda</h2><span>'+(G.loading?'atualizando…':(l.length?l.length+(l.length===1?' compromisso':' compromissos'):'nada para este dia'))+(gasCfg()?' · conexão permanente':'')+'</span></div><div class="gc2a"><button class="gib" data-act="grefresh" title="Atualizar" aria-label="Atualizar">↻</button>'+gBell()+'</div></div>'
    +(nx?'<div class="gnx"><span>Próximo</span><b>'+esc(nx.start)+' · '+esc(nx.title)+'</b></div>':'')
    +(G.err?'<p class="status">'+esc(G.err)+'</p>':'')
-   +(tot>1?'<details class="gag" open><summary>Agendas <em>'+(tot-off.filter(x=>(G.cals||[]).some(c=>c.id===x)).length)+' de '+tot+'</em></summary>'+gCalChips()+'</details>':(G.hint?'<p class="status">'+esc(G.hint)+'</p>':''))
+   +(tot>1?'<details class="gag'+(G.agOpen?'" open':'"')+'><summary>Agendas <em>'+(tot-off.filter(x=>(G.cals||[]).some(c=>c.id===x)).length)+' de '+tot+'</em></summary>'+gCalChips()+'</details>':(G.hint?'<p class="status">'+esc(G.hint)+'</p>':''))
    +'<div class="glist">'+(l.map(gEvRow).join('')||'<div class="gempty">Agenda livre.</div>')+'</div>'
    +'<div class="gfoot"><button class="lk" data-act="gasopen">Ajustar conexão</button> <button class="lk" data-act="gdisconnect">Desconectar</button></div></div>';
 }
+
+document.addEventListener('toggle',e=>{if(e.target&&e.target.classList&&e.target.classList.contains('gag'))G.agOpen=e.target.open},true);
 const PALETTE=['#E0607E','#4C8DF0','#9B73E6','#E0A33A','#3DB27E','#26A5B5','#8A93A6'];
 let wdSel=[],editing=null;
 const opt=(v,l,sel)=>'<option value="'+esc(v)+'"'+(sel?' selected':'')+'>'+esc(l)+'</option>';
@@ -4998,6 +5006,38 @@ function viewPadroes(){
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act="padn"]');if(!b)return;e.stopPropagation();e.stopImmediatePropagation();S.padN=+b.dataset.v;render()},true);
 {const _vd=viewDia;viewDia=function(){const h=_vd.apply(this,arguments);
   return h.replace('<div class="card plum">','<button class="card plink" data-act="go" data-r="padroes"><span><b>Seus padrões</b><small>Veja o que seus dados mostram e o que ajustar</small></span><i>→</i></button><div class="card plum">')}}
+/* ===== Ajustar tempo do cronômetro (aba discreta) ===== */
+let TE=null;
+const TMB=(id,d,ic)=>'<button class="tmedit" data-act="tmedit" data-id="'+id+'" data-date="'+d+'" aria-label="Ajustar tempo" title="Ajustar tempo">'+(ic||'⋯')+'</button>';
+{const _dc=doingCard;doingCard=function(){return _dc.apply(this,arguments).replace(/<button class="btn" data-act="undoing" data-id="([^"]+)" data-date="([^"]+)">/g,(m,id,d)=>TMB(id,d)+m)}}
+{const _vh2=viewHoje;viewHoje=function(){return _vh2.apply(this,arguments).replace(/<button class="rp" data-act="undoing" data-id="([^"]+)" data-date="([^"]+)"/g,(m,id,d)=>TMB(id,d)+m)}}
+{const _vdd=viewDiaDay;viewDiaDay=function(){return _vdd.apply(this,arguments).replace(/<div class="row done">(.*?)<\/span><\/div><\/div>/g,(m,a)=>{const id=(a.match(/data-id="([^"]+)"/)||[])[1],d=(a.match(/data-date="([^"]+)"/)||[])[1];return id&&d?'<div class="row done">'+a+'</span></div>'+TMB(id,d,'⏱')+'</div>':m})}}
+function openTmEdit(id,d){
+  const t=S.docs[id];if(!t)return;
+  const x=tmOf(t,d),done=isDone(t,d),mode=x&&!done?'tm':'spent';
+  const cur=mode==='tm'?Math.round(tmMs(t,d)/60000):((t.spent&&t.spent[d])||(t.ov&&t.ov[d]&&t.ov[d].dur)||t.dur||0);
+  TE={id,d,mode};
+  openModal('<h2>Ajustar tempo</h2><p class="status" style="margin:-4px 0 12px"><b>'+esc(t.title)+'</b>'+(mode==='tm'?(x.run?' · cronômetro rodando':' · cronômetro pausado'):' · tempo registrado')+'</p>'
+   +(mode==='tm'?'<p class="status" style="margin:0 0 6px">Esqueceu de parar? Toque em quanto tempo atrás você terminou:</p><div class="chips" role="group" aria-label="Parei há">'+[5,15,30,60,120].map(m=>'<button type="button" class="chip" data-act="tmstop" data-m="'+m+'">há '+fmtDur(m)+'</button>').join('')+'</div>':'')
+   +'<div class="two" style="margin-top:12px"><div class="field"><label for="te-m">Tempo total (minutos)</label><input id="te-m" type="number" min="0" max="1440" step="1" inputmode="numeric" value="'+cur+'"></div><div class="field" style="align-self:end"><span class="status" id="te-h"></span></div></div>'
+   +'<div class="actions"><button class="btn" data-act="close">Cancelar</button>'+(mode==='tm'?'<button class="btn" data-act="tmzero">Zerar</button>':'')+'<button class="btn primary" data-act="tmsave">Salvar</button></div>');
+}
+function tmApply(min,stop){
+  const {id,d,mode}=TE||{};const t=S.docs[id];if(!t)return;min=Math.max(0,Math.min(1440,Math.round(+min||0)));
+  if(mode==='tm'){const x=tmOf(t,d)||{},tm={...(t.tm||{})};tm[d]={acc:min*60000,run:stop?null:(x.run?Date.now():null)};persist(id,{...t,tm});if(stop)stopDoing(id,d)}
+  else{const sp={...(t.spent||{}),[d]:min},ov={...(t.ov||{}),[d]:{...((t.ov||{})[d]||{}),dur:min}};persist(id,{...t,spent:sp,ov})}
+  TE=null;closeModal();render();toast('Tempo ajustado: '+(fmtDur(min)||'0 min'));
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('[data-act="tmedit"],[data-act="tmstop"],[data-act="tmsave"],[data-act="tmzero"]');if(!b)return;
+  e.stopPropagation();e.stopImmediatePropagation();
+  const a=b.dataset.act;
+  if(a==='tmedit')openTmEdit(b.dataset.id,b.dataset.date);
+  else if(!TE)return;
+  else if(a==='tmstop'){const t=S.docs[TE.id];const el=Math.round(tmMs(t,TE.d)/60000);tmApply(Math.max(0,el-(+b.dataset.m)),true)}
+  else if(a==='tmzero')tmApply(0,false);
+  else if(a==='tmsave')tmApply(($('#te-m')||{}).value,false);
+},true);
 const DEFAULT_AREAS=[['Pessoal e casa','#E0607E'],['Trabalho','#4C8DF0'],['Projetos','#9B73E6'],['Estudos','#E0A33A'],['Atividade física','#3DB27E']];
 function seedAreas(){
   DEFAULT_AREAS.forEach(([name,color],i)=>persist('area_'+i+Date.now().toString(36),{kind:'area',name,color,order:i}));
