@@ -2067,7 +2067,7 @@ function viewCal(){
   const DOW=['dom','seg','ter','qua','qui','sex','sáb'];
   let tot=0,nt=0,done=0;
   const cols=[0,1,2,3,4,5,6].map(i=>{
-    const s=addDays(ws,i),l=dueAll(s),mins=l.reduce((n,t)=>n+(t.dur||0),0),dn=l.filter(t=>isDone(t,s)).length;
+    const s=addDays(ws,i),l=dueAll(s),mins=l.reduce((n,t)=>n+(isDone(t,s)?realMin(t,s):(t.dur||0)),0),dn=l.filter(t=>isDone(t,s)).length;
     tot+=mins;nt+=l.length;done+=dn;
     const rows=l.map(t=>{const a=areaOf(t.area),dd=isDone(t,s);
       return '<div class="wk-t'+(dd?' done':'')+'"><button class="check" style="--c:'+esc(a.color)+'" role="checkbox" aria-checked="'+dd+'" aria-label="Concluir '+esc(t.title)+'" data-act="tog" data-id="'+t.id+'" data-date="'+s+'">'+ICON.check+'</button><button class="wk-n" data-act="edit" data-id="'+t.id+'"><b>'+esc(t.title)+'</b><span>'+[t.time||'',t.dur?fmtDur(t.dur):''].filter(Boolean).join(' · ')+'</span></button></div>'}).join('');
@@ -2106,7 +2106,7 @@ function dedication(){
     const n=Object.keys(t.done||{}).filter(d=>t.done[d]&&d>=from&&d<=today).length;
     if(!n)return;
     const k=t.area&&S.docs[t.area]?t.area:'';
-    const mn=Object.keys(t.done||{}).filter(d=>t.done[d]&&d>=from&&d<=today).reduce((x,d)=>x+((t.spent&&t.spent[d])||t.dur||0),0);
+    const mn=Object.keys(t.done||{}).filter(d=>t.done[d]&&d>=from&&d<=today).reduce((x,d)=>x+realMin(t,d),0);
     const o=m[k]||(m[k]={k,n:0,min:0});o.n+=n;o.min+=mn;tot+=n;totMin+=mn;
   });
   const rows=Object.values(m).sort((a,b)=>b.n-a.n);
@@ -2443,13 +2443,14 @@ function periodRange(p,ref){
   if(p==='quarter'){const q=Math.floor(m/3)*3;return [y+'-'+pad(q+1)+'-01',y+'-'+pad(q+3)+'-'+pad(last(y,q+2))]}
   return [y+'-01-01',y+'-12-31'];
 }
+const realMin=(t,s)=>(t.spent&&t.spent[s])||(t.ov&&t.ov[s]&&t.ov[s].dur)||t.dur||0;
 function timeStats(p){
   const [a,b]=periodRange(p),today=todayStr(),n=dayDiff(a,b)+1;
   const areaM={},taskL=[],freqM={},shiftM={},noDur=[];
   let plan=0,done=0;
   allTasks().filter(t=>!t.archived).forEach(t=>{
     let c=0,tp=0,td=0;
-    for(let i=0;i<n;i++){const s=addDays(a,i);if(occursOn(t,s)){c++;const m=t.dur||0;tp+=m;if(s<=today&&isDone(t,s))td+=m}}
+    for(let i=0;i<n;i++){const s=addDays(a,i);if(occursOn(t,s)){c++;const m=t.dur||0;tp+=m;if(s<=today&&isDone(t,s))td+=realMin(t,s)}}
     if(!c)return;
     if(!t.dur){noDur.push({t,count:c});return}
     plan+=tp;done+=td;
@@ -3149,10 +3150,10 @@ function doneTodayList(due,today){
   const main=due.filter(t=>isDone(t,today)).map(t=>{
     const ms=t.doneAt&&t.doneAt[today],d=ms?new Date(ms):null;
     const at=d?d.getHours()*60+d.getMinutes():(t.time?toMin(t.time)+(t.dur||0):0);
-    return {t,at,ms:ms||0,known:!!ms,min:(t.spent&&t.spent[today])||t.dur||0,o:num[t.id]};
+    return {t,at,ms:ms||0,known:!!ms,min:realMin(t,today),o:num[t.id]};
   });
   const late=(typeof doneLateToday==='function'?doneLateToday():[]).map(x=>{const d=new Date(x.ms);
-    return {t:x.t,at:d.getHours()*60+d.getMinutes(),ms:x.ms,known:true,min:(x.t.spent&&x.t.spent[x.s])||x.t.dur||0,late:x.s,o:0}});
+    return {t:x.t,at:d.getHours()*60+d.getMinutes(),ms:x.ms,known:true,min:realMin(x.t,x.s),late:x.s,o:0}});
   const withMs=main.filter(x=>x.ms).concat(late).sort((a,b)=>a.ms-b.ms),noMs=main.filter(x=>!x.ms).sort((a,b)=>a.o-b.o);
   return noMs.concat(withMs);
 }
@@ -3279,7 +3280,7 @@ function histDay(s){
   const l=allTasks().filter(t=>occursOn(t,s)).map(t=>eff(t,s));
   const dn=l.filter(t=>isDone(t,s)).sort((a,b)=>((a.doneAt&&a.doneAt[s])||0)-((b.doneAt&&b.doneAt[s])||0));
   const miss=l.filter(t=>!isDone(t,s));
-  const min=dn.reduce((n,t)=>n+((t.spent&&t.spent[s])||t.dur||0),0);
+  const min=dn.reduce((n,t)=>n+realMin(t,s),0);
   return {s,total:l.length,dn,miss,min,pct:l.length?Math.round(dn.length/l.length*100):0,rec:S.docs['day_'+s]||null};
 }
 function histCard(){
@@ -3941,7 +3942,7 @@ function viewDiaDay(date){
   const hh=t=>{const a=atOf(t);if(!a)return '';const d=new Date(a);return dayKey(d)===date?' · às '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'):''};
   const extra=[];tasks().forEach(t=>Object.keys(t.doneOn||{}).forEach(s=>{if(t.doneOn[s]===date&&s!==date&&isDone(t,s))extra.push({t:eff(t,s),s})}));
   const mins=t=>(t.spent&&t.spent[date])||(t.ov&&t.ov[date]&&t.ov[date].dur)||t.dur||0;
-  const used=doneL.reduce((n,t)=>n+mins(t),0)+extra.reduce((n,x)=>n+((x.t.spent&&x.t.spent[x.s])||x.t.dur||0),0);
+  const used=doneL.reduce((n,t)=>n+mins(t),0)+extra.reduce((n,x)=>n+realMin(x.t,x.s),0);
   let bar='<div class="day24" role="img" aria-label="Linha do tempo das 24 horas de '+esc(fmtLong(date))+'">';
   if(rec){const nx=S.docs['day_'+addDays(date,1)],bd=(nx&&nx.bedAt)||rec.sleepAt;const w=toMin(sm.wake||rec.wake||'07:00'),sl=bd?toMin(bd):1440;bar+='<i class="sl" style="left:0;width:'+pc(w)+'"></i>'+(bd&&sl<1440?'<i class="sl" style="left:'+pc(sl)+';width:'+pc(1440-sl)+'"></i>':'');
     sm.naps.filter(x=>x.a&&x.b).forEach(x=>{const s=toMin(x.a),e=Math.min(1440,s+slMin(x.a,x.b));bar+='<i class="sl nap'+(x.plan?' plan':'')+'" style="left:'+pc(s)+';width:'+pc(e-s)+'"></i>'})}
