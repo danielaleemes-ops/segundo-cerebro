@@ -1529,6 +1529,21 @@ a.gr:hover{background:var(--surface2)}
 .tmedit:hover,.tmedit:focus-visible{opacity:1;background:rgba(160,140,170,.18)}
 .rchip .tmedit{padding:4px 6px;font-size:15px}
 .row.done .tmedit{margin-left:auto;font-size:14px}
+
+/* v56 revisão guiada */
+.rvhero .chips{display:flex;flex-wrap:wrap;gap:8px}
+.rvsteps{display:flex;gap:6px;margin:0 0 14px}.rvsteps span{flex:1;display:flex;flex-direction:column;gap:5px;min-width:0}
+.rvsteps i{height:4px;border-radius:9px;background:rgba(160,140,170,.3)}.rvsteps .ok i,.rvsteps .on i{background:var(--accent)}
+.rvsteps em{font-style:normal;font-size:11px;color:var(--mut,#8a7f8e);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rvsteps .on em{color:inherit;font-weight:600}
+@media(max-width:560px){.rvsteps em{display:none}}
+.rvcard h2{margin-top:0}
+.rvbig{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:6px 0 10px}.rvbig b{font-size:44px;line-height:1}.rvbig span{color:var(--mut,#8a7f8e)}
+.rvmini{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.rvmini span{display:flex;flex-direction:column;font-size:12px;color:var(--mut,#8a7f8e);background:rgba(160,140,170,.12);border-radius:14px;padding:10px 12px}.rvmini b{font-size:18px;color:inherit}
+.rvt{padding:12px 0;border-top:1px solid rgba(160,140,170,.2)}.rvt:first-child{border-top:0}.rvtt{display:flex;align-items:center;gap:8px;margin-bottom:8px}.rvtt b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.rvwins .chip small{opacity:.7}
+.rvnav{margin-top:14px;display:flex;justify-content:space-between;gap:10px}
+.rvh summary{cursor:pointer;padding:10px 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.rvhb{padding:0 0 10px 4px;font-size:14px}.rvhb p{margin:4px 0}
+.rvold{margin-top:14px}.rvold>summary{cursor:pointer;padding:10px 4px;color:var(--mut,#8a7f8e)}
 body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
 </head><body><div class="app">
   <aside class="side" aria-label="Menu principal">
@@ -5038,6 +5053,96 @@ document.addEventListener('click',e=>{
   else if(a==='tmstop'){const t=S.docs[TE.id];const el=Math.round(tmMs(t,TE.d)/60000);tmApply(Math.max(0,el-(+b.dataset.m)),true)}
   else if(a==='tmzero')tmApply(0,false);
   else if(a==='tmsave')tmApply(($('#te-m')||{}).value,false);
+},true);
+/* ===== Revisão guiada ===== */
+const RVP={semana:{n:7,t:'da semana',nx:'próxima semana'},mes:{n:30,t:'do mês',nx:'próximo mês'},tri:{n:90,t:'do trimestre',nx:'próximo trimestre'}};
+const RVSTEPS=['Como foi','Vitórias','O que escapou','Suas áreas','Próximo ciclo','Resumo'];
+S.rv=S.rv||null;
+const rvList=()=>byKind('rvw').sort((a,b)=>b.at-a.at);
+function rvStart(per){S.rv={per,step:0,wins:[],dec:{},rate:{},ok:'',chg:'',foc:['','','']}}
+function rvDays(){const l=rvList()[0];if(!l)return null;return dayDiff(l.date,todayStr())}
+function rvHub(){
+  const L=rvList(),dd=rvDays();
+  const sug=dd==null?'Você ainda não fez nenhuma revisão. Leva uns 5 minutos.':dd>=7?'Faz '+dd+' dias desde a última revisão. Boa hora para fazer a semanal.':'Última revisão: '+(dd===0?'hoje':'há '+dd+(dd===1?' dia':' dias'))+'.';
+  let h='<div class="card rvhero"><div><div class="eyebrow">Revisão guiada</div><h2 style="margin:4px 0">Olhe para trás para decidir à frente</h2><p class="status" style="margin:0">'+esc(sug)+' Em 6 passos curtos você vê como foi, comemora, decide o que ajustar e escolhe o foco do próximo ciclo.</p></div>'
+   +'<div class="chips" role="group" aria-label="Período da revisão" style="margin-top:14px">'+Object.entries(RVP).map(([k,v])=>'<button class="btn'+(k==='semana'?' primary':'')+'" data-act="rvstart" data-p="'+k+'">Revisão '+v.t+'</button>').join('')+'</div></div>';
+  if(L.length)h+='<div class="card"><h2>Revisões feitas <small>'+L.length+'</small></h2><div class="list">'+L.slice(0,6).map(r=>'<details class="rvh"><summary><b>'+esc(fmtShort(r.date))+'</b> · revisão '+esc((RVP[r.per]||RVP.semana).t)+' <span class="tag">'+r.pct+'% concluído</span></summary><div class="rvhb">'
+    +(r.ok?'<p><b>Funcionou:</b> '+esc(r.ok)+'</p>':'')+(r.chg?'<p><b>Vou mudar:</b> '+esc(r.chg)+'</p>':'')+((r.foc||[]).filter(Boolean).length?'<p><b>Foco:</b> '+r.foc.filter(Boolean).map(esc).join(' · ')+'</p>':'')
+    +(r.rate&&Object.keys(r.rate).length?'<p><b>Áreas:</b> '+Object.entries(r.rate).map(([k,v])=>esc((S.docs[k]&&S.docs[k].name)||'Sem área')+' '+v+'/5').join(' · ')+'</p>':'')+'</div></details>').join('')+'</div></div>';
+  return h;
+}
+function rvWizard(){
+  const R=S.rv,P=RVP[R.per],st=padStats(P.n),step=R.step;
+  const dots='<div class="rvsteps" role="list">'+RVSTEPS.map((n,i)=>'<span role="listitem" class="'+(i===step?'on':i<step?'ok':'')+'"><i></i><em>'+esc(n)+'</em></span>').join('')+'</div>';
+  let b='';
+  const rt=pct(st.done,st.due),pr=pct(st.pdone,st.pdue);
+  if(step===0){
+    const ins=padInsights(st).slice(0,3),mx=Math.max(1,...st.days.map(x=>x.d));
+    b='<h2>Como foi '+P.t+'</h2><div class="rvbig"><b>'+rt+'%</b><span>concluído · '+st.done+' de '+st.due+' tarefas'+(st.pdue>=5?' · '+(rt>=pr?'▲ ':'▼ ')+Math.abs(rt-pr)+' pts que antes':'')+'</span></div>'
+     +'<div class="pspark" style="--n:'+st.days.length+'">'+st.days.map(x=>'<i title="'+esc(fmtShort(x.s))+': '+x.n+' de '+x.d+'" class="'+(x.d?'':'nil')+'" style="height:'+(x.d?Math.max(6,pct(x.n,x.d)):4)+'%"></i>').join('')+'</div>'
+     +'<div class="rvmini"><span><b>'+(fmtDur(st.mins)||'0')+'</b>de tempo feito</span><span><b>'+(st.sleep.avg?fmtDur(st.sleep.avg):'—')+'</b>sono médio</span><span><b>'+st.streak+'</b>dias seguidos</span></div>'
+     +(ins.length?'<div class="pins" style="margin-top:12px">'+ins.map(([k,t])=>'<div class="pin '+k+'"><b>'+esc(t)+'</b></div>').join('')+'</div>':'');
+  }else if(step===1){
+    const top=Object.values(st.tk).filter(x=>x.n>0).sort((a,b)=>b.n-a.n).slice(0,8);
+    b='<h2>Vitórias</h2><p class="status">Toque no que mais te deixou orgulhosa. Reconhecer o que deu certo também é revisar.</p>'
+     +(top.length?'<div class="chips rvwins">'+top.map(x=>'<button type="button" class="chip" data-act="rvwin" data-id="'+x.t.id+'" aria-pressed="'+R.wins.includes(x.t.id)+'">'+esc(x.t.title)+' <small>'+x.n+'×</small></button>').join('')+'</div>':'<p class="status">Nenhuma tarefa concluída no período ainda.</p>')
+     +(()=>{const g=goals().filter(g=>(g.current||0)>0).slice(0,4);return g.length?'<h3 style="margin:16px 0 6px">Metas em andamento</h3><div class="plist">'+g.map(x=>pBar(esc(x.title||x.name||'Meta'),(x.current||0)+' de '+(x.target||1),Math.min(100,Math.round((x.current||0)/(x.target||1)*100)))).join('')+'</div>':''})();
+  }else if(step===2){
+    const es=Object.values(st.tk).filter(x=>x.d>=2&&pct(x.n,x.d)<70).sort((a,b)=>pct(a.n,a.d)-pct(b.n,b.d)).slice(0,6);
+    b='<h2>O que escapou</h2>'+(es.length?'<p class="status">Para cada uma, decida: manter do jeito que está, simplificar ou tirar. Nada muda até você concluir a revisão.</p><div class="rvesc">'+es.map(x=>{const dc=R.dec[x.t.id]||'';const a=areaOf(x.t.area);
+      return '<div class="rvt"><div class="rvtt"><i class="dot" style="--c:'+esc(a.color)+'"></i><b>'+esc(x.t.title)+'</b><span class="tag">'+x.n+' de '+x.d+'</span></div><div class="chips">'
+       +[['keep','Manter'],['simp','Simplificar'],['drop','Tirar']].map(([k,l])=>'<button type="button" class="chip" data-act="rvdec" data-id="'+x.t.id+'" data-v="'+k+'" aria-pressed="'+(dc===k)+'">'+l+'</button>').join('')
+       +(dc==='simp'?'<button type="button" class="chip" data-act="rvedit" data-id="'+x.t.id+'">Abrir para editar →</button>':'')+'</div></div>'}).join('')+'</div>':'<div class="card empty" style="margin:8px 0"><b>Nada escapando</b>Todas as suas tarefas ficaram acima de 70%. Bom sinal.</div>');
+  }else if(step===3){
+    const A=areas(),last=rvList()[0];
+    b='<h2>Suas áreas da vida</h2><p class="status">De 1 a 5, como cada área está agora? Isso fica guardado para você ver a evolução.</p><div class="rvareas">'+A.map(a=>{const v=R.rate[a.id]||0,lv=last&&last.rate&&last.rate[a.id];const s=st.areas[a.id];
+      return '<div class="rvt"><div class="rvtt"><i class="dot" style="--c:'+esc(a.color)+'"></i><b>'+esc(a.name)+'</b><span class="tag">'+(s?pct(s.n,s.d)+'% feito':'sem tarefas')+(lv?' · antes '+lv+'/5':'')+'</span></div><div class="chips">'+[1,2,3,4,5].map(n=>'<button type="button" class="chip" data-act="rvrate" data-id="'+a.id+'" data-v="'+n+'" aria-pressed="'+(v===n)+'">'+n+'</button>').join('')+'</div></div>'}).join('')+'</div>';
+  }else if(step===4){
+    b='<h2>Próximo ciclo</h2><div class="field"><label for="rv-ok">O que funcionou?</label><textarea id="rv-ok" rows="2" placeholder="Ex.: acordar cedo para treinar">'+esc(R.ok)+'</textarea></div>'
+     +'<div class="field"><label for="rv-chg">O que vou mudar?</label><textarea id="rv-chg" rows="2" placeholder="Ex.: estudar à noite em vez de à tarde">'+esc(R.chg)+'</textarea></div>'
+     +'<div class="field"><label>Meu foco para '+P.nx+' (até 3)</label>'+[0,1,2].map(i=>'<input class="rv-foc" data-i="'+i+'" placeholder="Foco '+(i+1)+'" value="'+esc(R.foc[i]||'')+'" style="margin-bottom:8px">').join('')+'<span class="status">Cada foco vira uma tarefa para amanhã.</span></div>';
+  }else{
+    const dr=Object.entries(R.dec),drop=dr.filter(([,v])=>v==='drop').length,sm=dr.filter(([,v])=>v==='simp').length;
+    b='<h2>Resumo da revisão</h2><div class="rvbig"><b>'+rt+'%</b><span>concluído '+P.t+'</span></div><div class="plist" style="margin-top:12px">'
+     +'<div class="pbl"><b>'+R.wins.length+' vitória'+(R.wins.length===1?'':'s')+' marcada'+(R.wins.length===1?'':'s')+'</b></div>'
+     +'<div class="pbl"><b>'+drop+' tarefa'+(drop===1?'':'s')+' para tirar</b><span>vão para o arquivo ao concluir</span></div>'
+     +'<div class="pbl"><b>'+sm+' para simplificar</b></div>'
+     +'<div class="pbl"><b>'+R.foc.filter(x=>x.trim()).length+' foco'+(R.foc.filter(x=>x.trim()).length===1?'':'s')+' para amanhã</b>'+R.foc.filter(x=>x.trim()).map(x=>'<span>'+esc(x)+'</span>').join('')+'</div></div>';
+  }
+  const nav='<div class="actions rvnav">'+(step>0?'<button class="btn" data-act="rvprev">Voltar</button>':'<button class="btn" data-act="rvexit">Sair</button>')+(step<5?'<button class="btn primary" data-act="rvnext">Continuar</button>':'<button class="btn primary" data-act="rvfinish">Concluir revisão</button>')+'</div>';
+  return head('Revisão '+P.t,'Passo '+(step+1)+' de 6 · '+RVSTEPS[step],'<button class="btn ghost" data-act="rvexit">Fechar</button>')+dots+'<div class="card rvcard">'+b+'</div>'+nav;
+}
+const _vr=viewRev;
+viewRev=function(){
+  if(S.rv)return rvWizard();
+  const base=_vr.apply(this,arguments);
+  const c=base.indexOf('<div class="card');
+  return head('Revisões','Pausas para olhar o todo','')+rvHub()+'<details class="rvold"><summary>Minhas rotinas de revisão</summary><div style="margin:8px 0"><button class="btn" data-act="newrev">'+ICON.plus+'Nova rotina de revisão</button></div>'+(c>0?base.slice(c):base)+'</details>';
+};
+function rvSaveTexts(){const R=S.rv;if(!R)return;const a=$('#rv-ok'),c=$('#rv-chg');if(a)R.ok=a.value;if(c)R.chg=c.value;document.querySelectorAll('.rv-foc').forEach(i=>{R.foc[+i.dataset.i]=i.value})}
+function rvFinish(){
+  const R=S.rv;rvSaveTexts();const P=RVP[R.per],st=padStats(P.n);
+  Object.entries(R.dec).forEach(([id,v])=>{const t=S.docs[id];if(t&&v==='drop')persist(id,{...t,archived:true})});
+  const tm=addDays(todayStr(),1);
+  R.foc.map(x=>x.trim()).filter(Boolean).forEach(x=>persist(newId('task'),{kind:'task',title:x,area:'',freq:'once',start:tm,created:Date.now()}));
+  persist(newId('rvw'),{kind:'rvw',date:todayStr(),at:Date.now(),per:R.per,pct:pct(st.done,st.due),ok:R.ok,chg:R.chg,foc:R.foc.map(x=>x.trim()).filter(Boolean),rate:R.rate,wins:R.wins,dec:R.dec});
+  S.rv=null;render();toast('Revisão concluída. Bom ciclo!');
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('[data-act^="rv"]');if(!b)return;
+  const a=b.dataset.act;if(!/^rv(start|win|dec|edit|rate|prev|next|exit|finish)$/.test(a))return;
+  e.stopPropagation();e.stopImmediatePropagation();const R=S.rv;
+  if(a==='rvstart'){rvStart(b.dataset.p);render();return}
+  if(!R)return;rvSaveTexts();
+  if(a==='rvwin'){const i=R.wins.indexOf(b.dataset.id);if(i<0)R.wins.push(b.dataset.id);else R.wins.splice(i,1)}
+  else if(a==='rvdec'){R.dec[b.dataset.id]=R.dec[b.dataset.id]===b.dataset.v?'':b.dataset.v}
+  else if(a==='rvrate'){R.rate[b.dataset.id]=R.rate[b.dataset.id]===+b.dataset.v?0:+b.dataset.v}
+  else if(a==='rvedit'){openTask(b.dataset.id,null,todayStr());return}
+  else if(a==='rvprev')R.step=Math.max(0,R.step-1);
+  else if(a==='rvnext')R.step=Math.min(5,R.step+1);
+  else if(a==='rvexit'){S.rv=null}
+  else if(a==='rvfinish'){rvFinish();return}
+  render();if(a==='rvprev'||a==='rvnext')window.scrollTo(0,0);
 },true);
 const DEFAULT_AREAS=[['Pessoal e casa','#E0607E'],['Trabalho','#4C8DF0'],['Projetos','#9B73E6'],['Estudos','#E0A33A'],['Atividade física','#3DB27E']];
 function seedAreas(){
