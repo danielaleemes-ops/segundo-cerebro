@@ -1827,6 +1827,40 @@ html .fab svg{display:none!important}
 .tria{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tria .btn{width:100%;justify-content:center}
 .fpl{display:flex;flex-direction:column;gap:6px;max-height:50vh;overflow:auto}.fpr{display:flex;gap:10px;align-items:flex-start;padding:10px;border-radius:12px;border:1px solid var(--c-div,rgba(160,140,170,.25));cursor:pointer}
 .fpr input{width:20px;height:20px;margin-top:2px;flex-shrink:0}.fpr span{display:flex;flex-direction:column;min-width:0}.fpr small{color:var(--c-muted)}
+
+/* ===== v63 Céu B: acabamento limpo, pílulas escuras, destaque índigo ===== */
+html{--plum:var(--c-btn)!important}
+html :is(h1,h2,h3,.nx,.stat b,.hero h1,.card>b,.card h2){font-weight:600!important;letter-spacing:-.03em}
+html .hero h1 em{color:var(--c-acc)!important;font-style:normal}
+html .card,html .stat{border-radius:22px}
+html .stat{border-radius:18px}
+html .btn.primary,html .gobtn{background:var(--c-btn)!important;color:var(--c-btnfg)!important;border:0!important;border-radius:999px!important;box-shadow:none!important}
+html .btn.primary svg,html .gobtn svg{color:var(--c-btnfg)!important}
+html .btn:not(.primary):not(.ghost):not(.icon){border-radius:999px}
+html .fab{background:var(--c-acc)!important;background-image:none!important;box-shadow:0 10px 24px -10px var(--c-acc)!important;position:fixed}
+html .fab::after{content:"";position:absolute;left:50%;top:50%;width:24px;height:24px;margin:-12px 0 0 -12px;background:var(--c-accfg);-webkit-mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M12%205v14M5%2012h14%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%23000%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M12%205v14M5%2012h14%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat}
+html .card.next{background:var(--c-btn)!important;color:var(--c-btnfg)!important;border:0!important}
+html .card.next :is(.nx,.eyebrow,.status,.status *){color:var(--c-btnfg)!important}
+html .card.next .btn.primary{background:var(--c-btnfg)!important;color:var(--c-btn)!important}
+html .card.next .btn:not(.primary){background:transparent!important;color:var(--c-btnfg)!important;border:1px solid color-mix(in srgb,var(--c-btnfg) 50%,transparent)!important}
+html .bottom{border-radius:34px!important;padding:8px!important;gap:2px;align-items:center}
+html .bottom button{flex:1 1 0!important;height:48px;border-radius:24px!important;flex-direction:row!important;justify-content:center;gap:8px}
+html .bottom button span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+html .bottom button[aria-current="page"]{flex:0 0 auto!important;padding:0 18px!important;background:var(--c-btn)!important;color:var(--c-btnfg)!important}
+html .bottom button[aria-current="page"] span{position:static;width:auto;height:auto;clip:auto;font-size:14px!important}
+html .bottom button[aria-current="page"] svg{color:var(--c-btnfg)!important}
+html .bottom button[aria-current="page"]::after{display:none!important}
+html .bottom button svg{stroke-width:1.5!important}
+
+html .btn.primary svg,html .gobtn svg{stroke:currentColor!important}
+html .flow button[aria-selected="true"],html .seg button[aria-pressed="true"],html .chip[aria-pressed="true"],html .card .chip[aria-pressed="true"]{background:var(--c-btn)!important;color:var(--c-btnfg)!important;border-color:var(--c-btn)!important}
+html .flow button[aria-selected="true"] i{background:color-mix(in srgb,var(--c-btnfg) 22%,transparent)!important;color:var(--c-btnfg)!important}
+html .seg button[aria-pressed="true"] *,html .chip[aria-pressed="true"] *{color:inherit!important}
+
+:root:root:root .seg button[aria-pressed="true"],:root:root:root .chip[aria-pressed="true"],:root:root:root .card .seg button[aria-pressed="true"],:root:root:root .card .chip[aria-pressed="true"],:root:root:root .flow button[aria-selected="true"]{background:var(--c-btn)!important;color:var(--c-btnfg)!important;border-color:var(--c-btn)!important}
+
+:root:root:root .card.next .btn:not(.primary){color:var(--c-btnfg)!important;background:transparent!important}
+:root:root:root .hero h1 em{color:var(--c-acc)!important;opacity:1!important;-webkit-text-fill-color:var(--c-acc)!important}
 body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
 <script>
 /* Céu: calcula o céu pela hora do aparelho (ou ?hora=18.5 para testar) e atualiza a cada minuto. */
@@ -1867,7 +1901,7 @@ function apply(){
   '--c-navactive':rgb(mix([255,255,255,.16],[11,16,51,.08],k)),
   '--c-sheet':rgb(mix([14,10,52,.94],[250,250,255,.95],k)),
   '--c-plum':rgb(mix([52,70,235],[43,59,255],k)),'--c-strip':'linear-gradient(90deg,'+KF.map(function(f){return rgb(f.mid)+' '+(f.h/24*100).toFixed(1)+'%'}).join(',')+')','--c-top':rgb(top),'--c-bot':rgb(bot),'--c-blue':rgb(mix([143,176,255],[43,59,255],k)),'--c-mutedsoft':rgb(mix([255,255,255,.5],[56,64,110,.5],k)),'--c-glow':rgb(glow),'--c-tint':rgb(tint),'--c-glowop':String(.7-.2*k),
-  '--ok':rgb(mix([76,200,160],[14,122,86],k)),'--warn':rgb(mix([229,169,62],[150,90,0],k)),'--danger':rgb(mix([255,138,155],[190,30,60],k))
+  '--c-acc':rgb(mix([185,196,255],[31,42,140],k)),'--c-accfg':rgb(mix([11,16,51],[255,255,255],k)),'--ok':rgb(mix([76,200,160],[14,122,86],k)),'--warn':rgb(mix([229,169,62],[150,90,0],k)),'--danger':rgb(mix([255,138,155],[190,30,60],k))
  };
  window.__ceuH=H;document.documentElement.setAttribute('data-phase',(H>=7&&H<17)?'dia':((H>=5&&H<7)||(H>=17&&H<19.5))?'hor':'noite');var s=document.documentElement.style;
  for(var n in v)s.setProperty(n,v[n]);
