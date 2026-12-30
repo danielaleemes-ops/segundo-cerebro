@@ -1861,6 +1861,22 @@ html .seg button[aria-pressed="true"] *,html .chip[aria-pressed="true"] *{color:
 
 :root:root:root .card.next .btn:not(.primary){color:var(--c-btnfg)!important;background:transparent!important}
 :root:root:root .hero h1 em{color:var(--c-acc)!important;opacity:1!important;-webkit-text-fill-color:var(--c-acc)!important}
+
+/* v64: corrige branco sobre branco no desktop/noite */
+:root:root:root .side button[aria-current="page"],:root:root:root .side button[aria-current="page"] *{color:var(--c-btnfg)!important}
+:root:root:root .side button[aria-current="page"]{background:var(--c-btn)!important}
+:root:root:root .side .av,:root:root:root .av{background:var(--c-btn)!important;color:var(--c-btnfg)!important}
+:root:root:root .hero .btn.primary,:root:root:root .hero .btn.primary *,:root:root:root .btn.primary,:root:root:root .btn.primary *{color:var(--c-btnfg)!important}
+:root:root:root .btn.primary svg{stroke:var(--c-btnfg)!important}
+:root:root:root .card.next{background:#0B1033!important;color:#F4F6FF!important;border:1px solid rgba(255,255,255,.18)!important}
+:root:root:root .card.next *{color:#F4F6FF!important}
+:root:root:root .card.next .btn.primary{background:#F4F6FF!important}
+:root:root:root .card.next .btn.primary,:root:root:root .card.next .btn.primary *{color:#0B1033!important}
+:root:root:root .card.next .btn:not(.primary){border:1px solid rgba(244,246,255,.5)!important}
+
+:root:root:root .card.next .btn:not(.primary),:root:root:root .card.next .btn:not(.primary) *{color:#F4F6FF!important;background:transparent!important}
+
+:root:root:root .latebar b{color:#A3122F!important}
 body{margin:0}[hidden]{display:none!important}img{max-width:100%}</style>
 <script>
 /* Céu: calcula o céu pela hora do aparelho (ou ?hora=18.5 para testar) e atualiza a cada minuto. */
@@ -1879,11 +1895,11 @@ function apply(){
  var bl=function(k){return mix(A[k],B[k],t)};
  var top0=bl('top'),mid0=bl('mid'),bot0=bl('bot'),glow=bl('glow'),tint=bl('tint');
  var RL=function(c){var q=c.slice(0,3).map(function(x){x/=255;return x<=.03928?x/12.92:Math.pow((x+.055)/1.055,2.4)});return .2126*q[0]+.7152*q[1]+.0722*q[2]};
- var cols0=[top0,mid0,bot0];
+ var SOFT=function(c){return mix(c,[240,240,252],.64)};top0=SOFT(top0);mid0=SOFT(mid0);bot0=SOFT(bot0);var cols0=[top0,mid0,bot0];
  var fit=function(target,dir){var f=0;for(var s=0;s<=1.0001;s+=.02){var ok=cols0.every(function(c){var m=dir<0?mix(c,[6,5,28],s):mix(c,[255,255,255],s);return dir<0?RL(m)<=target:RL(m)>=target});f=s;if(ok)break}return f};
  var fd=fit(.10,-1),fl=fit(.36,1);
  var darkSet=cols0.map(function(c){return mix(c,[6,5,28],fd)}),lightSet=cols0.map(function(c){return mix(c,[255,255,255],fl)});
- var lum=(.299*mid0[0]+.587*mid0[1]+.114*mid0[2])/255,k=ss(.39,.45,lum),a=4*k*(1-k);
+ var lum=(.299*mid0[0]+.587*mid0[1]+.114*mid0[2])/255,k=1,a=4*k*(1-k);
  var top=mix(darkSet[0],lightSet[0],k),mid=mix(darkSet[1],lightSet[1],k),bot=mix(darkSet[2],lightSet[2],k);
  var ink=mix([255,255,255],[11,16,51],k),fg=mix([20,16,74],[255,255,255],k);
  var v={
