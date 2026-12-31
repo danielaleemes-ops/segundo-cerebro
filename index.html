@@ -2258,7 +2258,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 let DREV=0,_bk={rev:-1,docs:null,n:-1,m:{}};
 const byKind=k=>{const n=Object.keys(S.docs).length;
   if(_bk.rev!==DREV||_bk.docs!==S.docs||_bk.n!==n)_bk={rev:DREV,docs:S.docs,n,m:{}};
-  return (_bk.m[k]||(_bk.m[k]=Object.entries(S.docs).filter(([,d])=>d.kind===k).map(([id,d])=>({...d,id})))).slice()};
+  return (_bk.m[k]||(_bk.m[k]=Object.entries(S.docs).filter(([,d])=>d.kind===k&&(k!=='goal'||String(d.title||'').trim())).map(([id,d])=>({...d,id})))).slice()};
 const areas=()=>byKind('area').sort((a,b)=>(a.order||0)-(b.order||0));
 let IGN=false,HIDE=null;
 const tasks=()=>byKind('task').filter(t=>!t.archived&&(IGN||S.area==='all'||t.area===S.area)&&!(HIDE&&HIDE.has(t.area||'')));
@@ -6459,6 +6459,11 @@ document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.tar
       btn.after(sub)}}
   const fab=document.getElementById('fab');if(fab&&S.route==='conteudo')fab.dataset.act='cnewpost';
 }}
+/* remove metas sem nome (sobras sem função); enquanto existirem ficam escondidas */
+{const _r=render;render=function(){_r.apply(this,arguments);
+  if(S.ready&&!S._gclean){S._gclean=1;
+   const junk=Object.keys(S.docs).filter(id=>{const d=S.docs[id];return d&&d.kind==='goal'&&!String(d.title||'').trim()&&!(d.current>0)});
+   if(junk.length){junk.forEach(id=>remove(id));toast(junk.length===1?'Removi 1 meta sem nome':'Removi '+junk.length+' metas sem nome')}}}}
 const DEFAULT_AREAS=[['Pessoal e casa','#E0607E'],['Trabalho','#4C8DF0'],['Projetos','#9B73E6'],['Estudos','#E0A33A'],['Atividade física','#3DB27E']];
 function seedAreas(){
   DEFAULT_AREAS.forEach(([name,color],i)=>persist('area_'+i+Date.now().toString(36),{kind:'area',name,color,order:i}));
