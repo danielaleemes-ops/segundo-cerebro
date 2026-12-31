@@ -5847,14 +5847,14 @@ function gEta(g){
   return addDays(td,Math.ceil((tg-cur)/rate));
 }
 function gLinked(g){return allTasks().filter(t=>t.goalId===g.id&&!t.archived)}
-function gNext(g){
+function goalNext2(g){
   if(g.type==='steps'){const s=(g.steps||[]).find(x=>!x.done);return s?'Próximo marco: '+s.t:''}
   let best=null;gLinked(g).forEach(t=>{const n=nextOcc(t,todayStr());if(n&&(!best||n<best.d))best={d:n,t}});
   if(!best)return '';const dd=dayDiff(todayStr(),best.d);
   return 'Próxima: '+best.t.title+' · '+(dd===0?'hoje':dd===1?'amanhã':fmtShort(best.d));
 }
 function goalCard2(g){
-  const a=areaOf(g.area),p=gPct(g),pace=goalPace(g),r=needsReview(g),nx=gNext(g),lp=prayers().filter(n=>n.goalId===g.id&&!n.answered).length;
+  const a=areaOf(g.area),p=gPct(g),pace=goalPace(g),r=needsReview(g),nx=goalNext2(g),lp=prayers().filter(n=>n.goalId===g.id&&!n.answered).length;
   const cls={done:'ok',ok:'ok',warn:'warn',late:'late',free:''}[pace.k];
   const btns=g.type==='steps'?'':'<span class="gbtns"><button class="btn" data-act="gstep" data-id="'+g.id+'" data-d="-1" aria-label="Diminuir">−</button><button class="btn" data-act="gstep" data-id="'+g.id+'" data-d="1" aria-label="Aumentar">+</button></span>';
   return '<div class="card gcard2" role="button" tabindex="0" data-act="gopen" data-id="'+g.id+'">'+gRing(p,a.color,60)
@@ -5917,7 +5917,7 @@ function gDetail(g,tabs){
    +'<div class="card"><h2>Evolução <small><span class="lgd" style="background:var(--accent)"></span> real · tracejado: ideal e projeção</small></h2>'+gChart(g)+'</div>';
   if(isS){h+='<div class="card"><h2>Marcos <small>'+(g.current||0)+' de '+(g.target||1)+'</small></h2><div class="list">'+((g.steps||[]).map((s,i)=>'<div class="row'+(s.done?' done':'')+'"><button class="check" role="checkbox" aria-checked="'+!!s.done+'" aria-label="Concluir marco" data-act="gsdone" data-id="'+g.id+'" data-i="'+i+'" style="--c:'+esc(a.color)+'">'+ICON.check+'</button><div class="t"><b>'+esc(s.t)+'</b></div><button class="icon-btn" aria-label="Remover marco" data-act="gsdel" data-id="'+g.id+'" data-i="'+i+'">×</button></div>').join('')||'<div class="empty">Nenhum marco ainda. Quebre a meta em etapas.</div>')+'</div><div class="gadd"><input id="gs-new" placeholder="Novo marco (ex.: escolher o curso)" maxlength="80"><button class="btn primary" data-act="gsadd" data-id="'+g.id+'">Adicionar</button></div></div>'}
   h+='<div class="card"><h2>Rotinas ligadas <small>'+L.length+'</small></h2>'+(L.length?'<div class="plist">'+L.map(t=>{const x=gAdh(t);return pBar(esc(t.title),x.d?x.n+' de '+x.d+' nos últimos 30 dias':'sem ocorrências',x.p,a.color)}).join('')+'</div>':'<p class="status" style="margin:0">Ligue uma rotina para o progresso andar sozinho.</p>')
-   +'<div class="actions" style="justify-content:flex-start;margin-top:10px"><button class="btn" data-act="glink" data-id="'+g.id+'">Ligar rotina existente</button></div>'+(gNext(g)&&!isS?'<p class="status" style="margin:8px 0 0">'+esc(gNext(g))+'</p>':'')+'</div>';
+   +'<div class="actions" style="justify-content:flex-start;margin-top:10px"><button class="btn" data-act="glink" data-id="'+g.id+'">Ligar rotina existente</button></div>'+(goalNext2(g)&&!isS?'<p class="status" style="margin:8px 0 0">'+esc(goalNext2(g))+'</p>':'')+'</div>';
   const lpd=prayers().filter(n=>n.goalId===g.id&&!n.answered).length;if(lpd)h+='<div class="card"><h2>Oração <small>'+lpd+'</small></h2><p class="status" style="margin:0">'+lpd+(lpd===1?' pedido de oração ligado a esta meta.':' pedidos de oração ligados a esta meta.')+'</p></div>';
   const lg=(g.log||[]).slice(-6).reverse(),rv=(g.reviews||[]).slice(-3).reverse();
   if(lg.length||rv.length)h+='<div class="card"><h2>Registro</h2><div class="list">'+lg.map(x=>'<div class="row"><div class="t"><b>'+(x.amt>0?'+':'')+x.amt+(g.unit?' '+esc(g.unit):'')+'</b><span>'+esc(fmtShort(x.d))+(x.note?' · '+esc(x.note):'')+'</span></div></div>').join('')+rv.map(x=>'<div class="row"><div class="t"><b>Revisão</b><span>'+esc(fmtShort(x.d))+(x.note?' · '+esc(x.note):'')+'</span></div></div>').join('')+'</div></div>';
@@ -6464,6 +6464,8 @@ document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.tar
   if(S.ready&&!S._gclean){S._gclean=1;
    const junk=Object.keys(S.docs).filter(id=>{const d=S.docs[id];return d&&d.kind==='goal'&&!String(d.title||'').trim()&&!(d.current>0)});
    if(junk.length){junk.forEach(id=>remove(id));toast(junk.length===1?'Removi 1 meta sem nome':'Removi '+junk.length+' metas sem nome')}}}}
+/* o cartão do Google nunca pode derrubar a tela: se der erro, some em silêncio */
+{const _g=gCard;gCard=function(){try{return _g.apply(this,arguments)}catch(e){try{console.warn('gCard',e)}catch(_){}return ''}}}
 const DEFAULT_AREAS=[['Pessoal e casa','#E0607E'],['Trabalho','#4C8DF0'],['Projetos','#9B73E6'],['Estudos','#E0A33A'],['Atividade física','#3DB27E']];
 function seedAreas(){
   DEFAULT_AREAS.forEach(([name,color],i)=>persist('area_'+i+Date.now().toString(36),{kind:'area',name,color,order:i}));
