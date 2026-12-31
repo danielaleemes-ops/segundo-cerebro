@@ -5853,7 +5853,7 @@ function gNext(g){
   if(!best)return '';const dd=dayDiff(todayStr(),best.d);
   return 'Próxima: '+best.t.title+' · '+(dd===0?'hoje':dd===1?'amanhã':fmtShort(best.d));
 }
-function gCard(g){
+function goalCard2(g){
   const a=areaOf(g.area),p=gPct(g),pace=goalPace(g),r=needsReview(g),nx=gNext(g),lp=prayers().filter(n=>n.goalId===g.id&&!n.answered).length;
   const cls={done:'ok',ok:'ok',warn:'warn',late:'late',free:''}[pace.k];
   const btns=g.type==='steps'?'':'<span class="gbtns"><button class="btn" data-act="gstep" data-id="'+g.id+'" data-d="-1" aria-label="Diminuir">−</button><button class="btn" data-act="gstep" data-id="'+g.id+'" data-d="1" aria-label="Aumentar">+</button></span>';
@@ -5884,8 +5884,8 @@ viewMetasGoals=function(tabs){
   const as=areas().filter(a=>act.some(g=>g.area===a.id));
   const chips='<div class="chips gfil" role="group" aria-label="Filtrar metas"><button type="button" class="chip" data-act="gfil" data-v="todas" aria-pressed="'+(F==='todas')+'">Todas</button><button type="button" class="chip" data-act="gfil" data-v="atencao" aria-pressed="'+(F==='atencao')+'">Precisam de atenção</button>'+as.map(a=>'<button type="button" class="chip" data-act="gfil" data-v="'+a.id+'" aria-pressed="'+(F===a.id)+'"><i class="dot" style="--c:'+esc(a.color)+';display:inline-block;margin-right:6px"></i>'+esc(a.name)+'</button>').join('')+'</div>';
   return head('Metas','Monte, acompanhe e ajuste','<button class="btn primary" data-act="newgoal">'+ICON.plus+'Nova meta</button>')+tabs+gHero(gs)+chips
-   +'<div class="gl2">'+(l.map(gCard).join('')||'<div class="card empty"><b>Nada por aqui</b>Nenhuma meta neste filtro.</div>')+'</div>'
-   +(done.length?'<details class="gdone"><summary>Concluídas <small>'+done.length+'</small></summary><div class="gl2">'+done.map(gCard).join('')+'</div></details>':'');
+   +'<div class="gl2">'+(l.map(goalCard2).join('')||'<div class="card empty"><b>Nada por aqui</b>Nenhuma meta neste filtro.</div>')+'</div>'
+   +(done.length?'<details class="gdone"><summary>Concluídas <small>'+done.length+'</small></summary><div class="gl2">'+done.map(goalCard2).join('')+'</div></details>':'');
 };
 function gChart(g){
   const W=320,H=150,P=26,td=todayStr(),st=goalStart(g),tg=g.target||1,eta=gEta(g);
